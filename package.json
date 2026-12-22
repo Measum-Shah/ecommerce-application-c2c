@@ -1,0 +1,16 @@
+{
+  "name": "marketplace",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=22.22.0" },
+  "scripts": {
+    "dev": "npm run dev -w @marketplace/web",
+    "build": "npm run build -w @marketplace/web",
+    "start": "npm run start -w @marketplace/web",
+    "typecheck": "npm run typecheck -w @marketplace/web",
+    "test": "npm run test -w @marketplace/web",
+    "test:e2e": "npm run test:e2e -w @marketplace/web"
+  }
+}
