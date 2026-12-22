@@ -22,7 +22,11 @@ export const notFound: RequestHandler = () => {
 export const handleErrors: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error instanceof ZodError) {
     const fields: Record<string, string> = {};
-    for (const issue of error.issues) fields[String(issue.path[0] ?? "form")] ??= issue.message;
+    for (const issue of error.issues) {
+      fields[String(issue.path[0] ?? "form")] ??= issue.message;
+      // A field inside a group, such as the phone number in an address, is also named on its own.
+      if (issue.path.length === 2 && typeof issue.path[1] === "string") fields[issue.path[1]] ??= issue.message;
+    }
     return void res.status(422).json({ error: { code: "invalid", message: "Check the marked fields.", fields } });
   }
   if (error instanceof ApiError) return void res.status(error.status).json({ error: { code: error.code, message: error.message, fields: error.fields } });

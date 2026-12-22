@@ -11,6 +11,9 @@ import type { Address } from "~/lib/orders";
 import { refreshCart, useCart } from "~/lib/store";
 import type { Route } from "./+types/checkout";
 
+/** The page opens on dark green, so the menu above it is white. */
+export const handle = { deep: true };
+
 export const meta: Route.MetaFunction = () => [{ title: `Check out | ${brand.name}` }];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -41,13 +44,13 @@ export default function Checkout({ loaderData: { user, address, testPayments } }
   const [key, setKey] = useState("");
   const code = result?.error?.code;
   useEffect(() => {
-    setKey((k) => k || crypto.getRandomValues(new Uint32Array(6)).join("-"));
+    setKey((k) => k || crypto.getRandomValues(new Uint32Array(4)).join("-"));
     void refreshCart().then((n) => { setNews(n); setReady(true); });
   }, [code, result]);
 
   if (ready && cart.length === 0)
     return (
-      <div className="wrap min-h-svh bg-[#8fdcb9] pb-20 pt-32 text-ink">
+      <div className="wrap deep min-h-svh pb-20 pt-32">
         <h1 className="wide text-[clamp(3rem,10vw,10rem)]">Nothing to pay</h1>
         {news.map((n) => <p key={n} className="mt-5 text-xl">{n}</p>)}
         <p className="mt-8"><Link to="/find" className={buttonClass("ink")}>Find something</Link></p>
@@ -56,7 +59,7 @@ export default function Checkout({ loaderData: { user, address, testPayments } }
 
   return (
     <div className="lg:grid lg:min-h-svh lg:grid-cols-[1.25fr_1fr]">
-      <div className="bg-[#8fdcb9] px-[clamp(1rem,3.2vw,3.5rem)] pb-16 pt-28 text-ink">
+      <div className="deep px-[clamp(1rem,3.2vw,3.5rem)] pb-16 pt-28">
         <h1 className="wide text-[clamp(2.8rem,8vw,7.5rem)]">Where to?</h1>
         {!user.verified ? (
           <div className="mt-10 max-w-lg text-xl"><p>First, confirm your email address. We sent a link to {user.email}.</p><p className="mt-6"><Link to="/account" className={buttonClass("ink")}>Send the link again</Link></p></div>
@@ -74,8 +77,8 @@ export default function Checkout({ loaderData: { user, address, testPayments } }
             <Field label="Note for the seller, if you have one" name="note" maxLength={300} result={result} />
             <fieldset>
               <legend className="font-semibold">How will you pay?</legend>
-              <label className="mt-3 flex cursor-pointer items-start gap-3 text-xl"><input type="radio" name="payment" value="cash" defaultChecked={result?.values?.payment !== "online"} className="mt-1.5 size-5 accent-black" /><span>Cash to the seller, when it arrives</span></label>
-              {testPayments && <label className="mt-3 flex cursor-pointer items-start gap-3 text-xl"><input type="radio" name="payment" value="online" defaultChecked={result?.values?.payment === "online"} className="mt-1.5 size-5 accent-black" /><span>Online now<span className="block text-base">Test mode. No real money moves.</span></span></label>}
+              <label className="mt-3 flex cursor-pointer items-start gap-3 text-xl"><input type="radio" name="payment" value="cash" defaultChecked={result?.values?.payment !== "online"} className="mt-1.5 size-5 accent-marigold" /><span>Cash to the seller, when it arrives</span></label>
+              {testPayments && <label className="mt-3 flex cursor-pointer items-start gap-3 text-xl"><input type="radio" name="payment" value="online" defaultChecked={result?.values?.payment === "online"} className="mt-1.5 size-5 accent-marigold" /><span>Online now<span className="block text-base">Test mode. No real money moves.</span></span></label>}
             </fieldset>
           </Form>
         )}
@@ -90,7 +93,7 @@ export default function Checkout({ loaderData: { user, address, testPayments } }
               <ul>
                 {lines.map((l) => (
                   <li key={l.optionId} className="flex items-center gap-4 py-3">
-                    <span className="grid size-16 shrink-0 place-items-center">{l.photo && <Thing photo={l.photo} small className="max-h-full w-auto object-contain" />}</span>
+                    <span className="block size-16 shrink-0">{l.photo && <Thing photo={l.photo} small className="size-full object-contain" />}</span>
                     <span className="flex-1"><span className="font-semibold">{l.name}</span><span className="block text-muted">{[l.option, `${l.qty} ${l.qty === 1 ? "piece" : "pieces"}`].filter(Boolean).join(", ")}</span></span>
                     <Price paisa={l.price * l.qty} />
                   </li>

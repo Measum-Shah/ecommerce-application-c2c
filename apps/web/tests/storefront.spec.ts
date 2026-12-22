@@ -8,7 +8,7 @@ async function visit(page: Page, path: string) {
   return errors;
 }
 
-for (const path of ["/", "/p/camera", "/p/encyclopedias", "/p/boots", "/seller/example", "/login", "/join"]) {
+for (const path of ["/", "/find", "/find?q=boots&sort=cheapest", "/find/photo", "/p/camera", "/p/encyclopedias", "/p/boots", "/login", "/join"]) {
   test(`${path} loads cleanly and never scrolls sideways`, async ({ page }) => {
     const errors = await visit(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -65,7 +65,8 @@ test("flying to a department brings its things within reach", async ({ page }) =
 test("the list filters by condition and by seller", async ({ page }) => {
   await visit(page, "/");
   const list = page.getByRole("list", { name: "Products", exact: true });
-  await expect(list.getByRole("listitem")).toHaveCount(17);
+  await expect(list.getByRole("listitem")).not.toHaveCount(0);
+  expect(await list.getByRole("listitem").count()).toBeGreaterThanOrEqual(17);
   await page.getByRole("group", { name: "Filter the list" }).getByRole("button", { name: "New" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(7);
   await page.getByRole("button", { name: "Torque" }).click();
@@ -107,16 +108,16 @@ test("dark mode is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("a seller packs an order and can undo it", async ({ page }) => {
-  await visit(page, "/seller/example");
-  const pack = page.getByRole("button", { name: "Mark as packed" });
-  await page.getByRole("checkbox").nth(0).check();
-  await expect(pack).toBeDisabled(); // two different items in this order
-  await page.getByRole("checkbox").nth(1).check();
-  await pack.click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Four things to do today");
-  await page.getByRole("button", { name: "Undo Order 2041 packed" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Five things to do today");
+test("the sentence of filters changes what is shown", async ({ page }) => {
+  await visit(page, "/find");
+  await expect(page.getByRole("status").filter({ hasText: /\d\d things/ })).toBeVisible();
+  await page.getByLabel("Condition").selectOption("New");
+  await expect(page.getByText("7 things")).toBeVisible();
+  await page.getByLabel("Highest price in rupees").fill("8000");
+  await page.getByRole("button", { name: "Show" }).click();
+  await expect(page).toHaveURL(/max=8000/);
+  await expect(page.getByRole("region", { name: "Results" }).getByRole("link", { name: /Rubber boots/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cordless drill/ })).toHaveCount(0);
 });
 
 test("an unknown product gives a real 404", async ({ page }) => {

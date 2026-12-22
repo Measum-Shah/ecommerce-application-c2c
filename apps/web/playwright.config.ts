@@ -14,7 +14,7 @@ export default defineConfig({
   ],
   // Run `npm run build` first. The tests use the production build.
   webServer: [
-    { command: "node src/server.ts", cwd: "../api", url: "http://localhost:4100/health", env: apiEnv, timeout: 180_000, gracefulShutdown: { signal: "SIGTERM", timeout: 5000 } },
+    { command: `node -e "require('fs').rmSync(process.env.DATA_DIR,{recursive:true,force:true})" && node src/server.ts`, cwd: "../api", url: "http://localhost:4100/health", env: apiEnv, timeout: 180_000, gracefulShutdown: { signal: "SIGTERM", timeout: 5000 } },
     { command: "npm run start", url: `http://localhost:${port}/login`, env: { PORT: String(port), API_URL: "http://localhost:4100" } },
   ],
 });

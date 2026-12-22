@@ -48,13 +48,13 @@ export async function searchWords(q: string, where: object, limit = 300) {
 async function searchAll(q: string, where: object) {
   const byWord = (await searchWords(q, where)).map((x) => x.p as unknown as ProductDoc);
   const vector = q.length > 2 && known.size ? await meaningOfSearch(q) : null;
-  if (!vector) return byWord;
-  const close = nearest(vector, "text", 0.36, 24);
+  if (!vector) return { found: byWord, guess: false };
+  const close = nearest(vector, "text", 0.385, 24);
   // Only what is nearly as close as the best one, so a clear answer isn't followed by guesses.
-  const kept = close.filter((c) => c.score > close[0]!.score - (byWord.length ? 0.06 : 0.12) && !byWord.some((p) => p.id === c.id));
-  if (!kept.length) return byWord;
+  const kept = close.filter((c) => c.score > close[0]!.score - (byWord.length ? 0.03 : 0.015) && !byWord.some((p) => p.id === c.id));
+  if (!kept.length) return { found: byWord, guess: false };
   const extra = (await Product.find({ ...where, _id: op({ $in: kept.map((c) => c.id) }) }).populate(withShop)) as unknown as ProductDoc[];
-  return [...byWord, ...kept.flatMap((c) => extra.find((p) => p.id === c.id) ?? [])];
+  return { found: [...byWord, ...kept.flatMap((c) => extra.find((p) => p.id === c.id) ?? [])], guess: !byWord.length };
 }
 
 const orders = { best: { sold: -1, createdAt: -1 }, newest: { createdAt: -1 }, cheapest: { price: 1 }, dearest: { price: -1 }, rated: { ratingCount: -1 } } as const;
@@ -67,11 +67,11 @@ catalog.get("/products", async (req, res) => {
   const where = filterFor(f);
   const skip = (f.page - 1) * f.size;
   if (f.q) {
-    const found = await searchAll(f.q, where);
+    const { found, guess } = await searchAll(f.q, where);
     if (req.user && f.page === 1 && !f.typing) await Activity.create({ userId: req.user._id, kind: "search", query: f.q });
     if (!found.length && f.page === 1 && !f.typing) await LostSearch.updateOne({ query: f.q.toLowerCase() }, { $inc: { times: 1 }, $set: { last: new Date() } }, { upsert: true });
     if (f.sort !== "best") found.sort(compare[f.sort]);
-    return void res.json({ products: found.slice(skip, skip + f.size).map(card), total: found.length });
+    return void res.json({ products: found.slice(skip, skip + f.size).map(card), total: found.length, guess });
   }
   const [list, total] = await Promise.all([Product.find(where).sort({ ...orders[f.sort], _id: 1 }).skip(skip).limit(f.size).populate(withShop), Product.countDocuments(where)]);
   res.json({ products: list.map(card), total });

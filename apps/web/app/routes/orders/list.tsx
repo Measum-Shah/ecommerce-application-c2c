@@ -5,6 +5,9 @@ import { brand } from "~/lib/brand";
 import { onDay, statusWords, type Part } from "~/lib/orders";
 import type { Route } from "./+types/list";
 
+/** The page opens on dark green, so the menu above it is white. */
+export const handle = { deep: true };
+
 export const meta: Route.MetaFunction = () => [{ title: `Your orders | ${brand.name}` }];
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -17,7 +20,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function Orders({ loaderData: { orders } }: Route.ComponentProps) {
   return (
     <>
-      <header className="bg-[#8fdcb9] pb-10 pt-28 text-ink"><h1 className="wide wrap text-[clamp(2.8rem,9vw,9.5rem)]">Your orders</h1></header>
+      <header className="deep pb-12 pt-28"><h1 className="wide wrap text-[clamp(2.8rem,9vw,9.5rem)]">Your orders</h1></header>
       <div className="wrap min-h-[40svh] pb-24 pt-6">
         {orders.length === 0 ? <p className="py-10 text-2xl">Nothing yet. <Link to="/find" className="font-semibold underline underline-offset-4">Find something</Link></p> : (
           <ul>

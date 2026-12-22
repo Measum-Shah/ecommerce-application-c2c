@@ -9,6 +9,9 @@ import { returnWords, type BuyerPart, type Order, type OrderItem } from "~/lib/o
 import { emptyCart } from "~/lib/store";
 import type { Route } from "./+types/order";
 
+/** The page opens on dark green, so the menu above it is white. */
+export const handle = { deep: true };
+
 export const meta: Route.MetaFunction = ({ params }) => [{ title: `Order ${params.number} | ${brand.name}` }];
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -44,7 +47,7 @@ export default function OrderPage({ loaderData: { order: o } }: Route.ComponentP
   const unpaid = o.parts.some((p) => p.status === "unpaid");
   return (
     <>
-      <header className="bg-[#8fdcb9] pb-10 pt-28 text-ink">
+      <header className="deep pb-12 pt-28">
         <div className="wrap">
           <h1 className="wide text-[clamp(2.8rem,9vw,9.5rem)]">{unpaid ? "Nearly yours" : fresh ? "It's ordered" : `Order ${o.number}`}</h1>
           <p className="mt-6 max-w-[60ch] text-xl">

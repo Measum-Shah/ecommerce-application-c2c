@@ -43,8 +43,9 @@ async function logOut(page: Page) {
 const fresh = async (browser: Browser) => (await browser.newContext()).newPage();
 
 test("a buyer joins, sees their history, changes their password and logs out", async ({ page }) => {
-  await page.goto("/p/ukulele", { waitUntil: "networkidle" });
   const email = await join(page, "Bilal");
+  await page.goto("/p/ukulele", { waitUntil: "networkidle" });
+  await page.goto("/account", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bilal");
   await expect(page.getByRole("region", { name: "You looked at" }).getByRole("link", { name: "Soprano ukulele" })).toBeVisible();
 
@@ -86,7 +87,7 @@ test("a seller opens a shop, an admin sends it back, then approves it", async ({
   await expect(page.getByLabel("Shop name")).toHaveValue(shopName);
   await page.getByLabel("What do you sell?").fill("Table lamps from the 1960s.");
   await page.getByRole("button", { name: "Send for approval" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nearly open");
+  await expect(page.getByText("We're looking at your shop.")).toBeVisible();
 
   // The admin area is invisible to sellers.
   expect((await page.goto("/admin"))!.status()).toBe(404);
@@ -104,7 +105,7 @@ test("a seller opens a shop, an admin sends it back, then approves it", async ({
   await expect(decide).toBeHidden();
 
   await page.goto("/seller", { waitUntil: "networkidle" });
-  await expect(page.getByRole("status")).toContainText("Tell buyers if the wiring is new.");
+  await expect(page.getByRole("status").filter({ hasText: "needs a change" })).toContainText("Tell buyers if the wiring is new.");
   await page.getByRole("link", { name: "Change my shop" }).click();
   await page.getByLabel("What you sell").fill("Table lamps from the 1960s, all rewired.");
   await page.getByRole("button", { name: "Save and send again" }).click();
@@ -114,10 +115,11 @@ test("a seller opens a shop, an admin sends it back, then approves it", async ({
   await expect(boss.getByText("all rewired")).toBeVisible();
   await decide.getByRole("button", { name: "Approve" }).click();
   await expect(decide).toBeHidden();
-  await expect(boss.getByRole("region", { name: "What happened" })).toContainText(`approved Shop ${shopName}`);
+  await boss.goto("/admin/log");
+  await expect(boss.getByRole("listitem").filter({ hasText: `approved Shop ${shopName}` })).toBeVisible();
 
   await page.goto("/seller", { waitUntil: "networkidle" });
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("You're open");
+  await expect(page.getByText("We're looking at your shop.")).toHaveCount(0);
   expect(mailTo(email).at(-1)!.subject).toContain("is open");
   await boss.context().close();
 });

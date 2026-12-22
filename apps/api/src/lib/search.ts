@@ -11,6 +11,7 @@ const meanings: Record<string, string> = {
   ghari: "watch clock", gharri: "watch clock", chashma: "glasses", ainak: "glasses", batwa: "wallet", thaila: "bag", kitab: "book", kitaab: "book", kitaben: "books",
   purana: "used", purani: "used", naya: "new", nayi: "new", sasta: "cheap", mobile: "phone", taar: "cable", khilona: "toy", khilonay: "toys", gend: "ball", balla: "bat",
   shatranj: "chess", baja: "instrument", peetal: "brass", lakri: "wood", lohay: "steel", chamra: "leather", neela: "blue", laal: "red", lal: "red", hara: "green", kala: "black", safed: "white", peela: "yellow",
+  gaana: "music", gana: "music", jhumka: "earrings", bacha: "kids", bachon: "kids", dawai: "medicine", paani: "water", bottal: "bottle", safar: "travel", kamra: "room", roshni: "light",
   "second hand": "used", secondhand: "used", preowned: "used", telly: "television", tv: "television", cam: "camera",
 };
 
@@ -31,7 +32,7 @@ export function gramsOf(text: string) {
 export function queryGroups(query: string) {
   let text = ` ${plainText(query)} `;
   for (const [phrase, meaning] of Object.entries(meanings)) if (phrase.includes(" ")) text = text.replace(` ${phrase} `, ` ${meaning} `);
-  const small = new Set(["a", "an", "the", "for", "of", "and", "with", "in", "ka", "ki", "ke", "wala", "wali"]);
+  const small = new Set(["a", "an", "the", "for", "of", "and", "with", "in", "ka", "ki", "ke", "wala", "wali", "wale", "banane", "sunne", "liye", "mein", "se"]);
   return text.trim().split(" ").filter((w) => w && !small.has(w)).slice(0, 8).map((word) => [word, ...(meanings[word]?.split(" ") ?? [])]);
 }
 
