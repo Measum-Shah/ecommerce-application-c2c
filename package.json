@@ -1,16 +1,24 @@
 {
   "name": "marketplace",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "workspaces": ["apps/*"],
-  "engines": { "node": ">=22.22.0" },
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "scripts": {
-    "dev": "npm run dev -w @marketplace/web",
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @marketplace/api\" \"npm run dev -w @marketplace/web\"",
     "build": "npm run build -w @marketplace/web",
-    "start": "npm run start -w @marketplace/web",
-    "typecheck": "npm run typecheck -w @marketplace/web",
-    "test": "npm run test -w @marketplace/web",
+    "start": "concurrently -k -n api,web \"npm run start -w @marketplace/api\" \"npm run start -w @marketplace/web\"",
+    "admin": "npm run admin -w @marketplace/api --",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
     "test:e2e": "npm run test:e2e -w @marketplace/web"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

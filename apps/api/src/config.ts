@@ -1,0 +1,28 @@
+import path from "node:path";
+import { z } from "zod";
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  API_PORT: z.coerce.number().int().default(4000),
+  /** Left empty in development, the API starts its own MongoDB and keeps the data in `.data`. */
+  MONGODB_URI: z.string().optional(),
+  /** Public address of the website, used in email links. */
+  WEB_URL: z.url().default("http://localhost:5173"),
+  /** Left empty in development, emails are printed in the terminal. */
+  SMTP_URL: z.string().optional(),
+  MAIL_FROM: z.string().default("Allkind <hello@allkind.example>"),
+  /** Tests read sent emails from this file. */
+  MAIL_FILE: z.string().optional(),
+  UPLOAD_DIR: z.string().default(path.resolve(import.meta.dirname, "../.data/uploads")),
+  DATA_DIR: z.string().default(path.resolve(import.meta.dirname, "../.data")),
+  /** Wrong passwords allowed for one email address in 15 minutes. */
+  LOGIN_ATTEMPTS: z.coerce.number().int().default(8),
+});
+
+const emptyIsMissing = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+export const config = schema.parse(emptyIsMissing);
+export const isProduction = config.NODE_ENV === "production";
+
+if (isProduction) {
+  for (const key of ["MONGODB_URI", "SMTP_URL"] as const) if (!config[key]) throw new Error(`${key} must be set in production`);
+}
