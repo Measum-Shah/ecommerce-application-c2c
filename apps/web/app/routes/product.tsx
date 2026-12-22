@@ -97,7 +97,7 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
               <legend className="font-semibold">Size</legend>
               <div className="mt-3 flex flex-wrap gap-2">
                 {product.sizes.map((s) => (
-                  <label key={s.label} className="grid h-12 min-w-14 cursor-pointer place-items-center rounded-[3px] border border-muted px-3 font-semibold has-checked:border-text has-checked:bg-text has-checked:text-page has-disabled:cursor-not-allowed has-disabled:border-line has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
+                  <label key={s.label} className="relative grid h-12 min-w-14 cursor-pointer place-items-center rounded-[3px] border border-muted px-3 font-semibold has-checked:border-text has-checked:bg-text has-checked:text-page has-disabled:cursor-not-allowed has-disabled:border-line has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
                     <input
                       type="radio" name="size" disabled={s.stock === 0} checked={s.label === size} className="sr-only"
                       onChange={() => { setSize(s.label); setNeedsSize(false); }}
