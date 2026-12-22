@@ -1,1 +1,124 @@
 @import "tailwindcss";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/martian-mono";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Colour roles. Components use these names, never raw hex values. */
+:root {
+  color-scheme: light;
+  --page: #edf0f7;
+  --surface: #ffffff;
+  --sunken: #dfe4f0;
+  --text: #17173a;
+  --muted: #53567a;
+  --line: #c5cbdf;
+  --action: #c81e3a;
+  --action-hover: #a9152e;
+  --link: #b01832;
+  --good: #0b7a54;
+  --offer: #ffb21a;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111130;
+  --surface: #1c1c46;
+  --sunken: #0b0b22;
+  --text: #eef0fa;
+  --muted: #b0b4d3;
+  --line: #3a3b72;
+  --action: #cf2a47;
+  --action-hover: #b51e39;
+  --link: #ff8fa1;
+  --good: #58d0a4;
+  --offer: #ffb21a;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-link: var(--link);
+  --color-good: var(--good);
+  --color-offer: var(--offer);
+  --color-ink: #17173a;
+  --font-display: "Unbounded Variable", sans-serif;
+  --font-sans: "Hanken Grotesk Variable", sans-serif;
+  --font-figures: "Martian Mono Variable", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--offer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #17173a;
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3.5rem);
+}
+
+@utility title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+@utility figures {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
