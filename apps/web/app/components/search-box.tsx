@@ -1,74 +1,63 @@
-import { Search } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { searchProducts } from "~/lib/catalog";
-import { ItemArt } from "./item-art";
+import { backdrops, searchProducts } from "~/lib/catalog";
+import { Thing } from "./thing";
 import { Price } from "./ui";
 
-export function SearchBox({ className = "" }: { className?: string }) {
-  const [query, setQuery] = useState("");
+/** Full-screen search with one very large question. */
+export function SearchButton({ className }: { className: string }) {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLFormElement>(null);
+  const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const id = useId();
-  const results = searchProducts(query);
-  const show = open && query.trim().length > 0;
-  const close = () => {
-    setOpen(false);
-    setQuery("");
+  const results = searchProducts(query, 5);
+  const first = results[0];
+  const change = (next: boolean) => {
+    setOpen(next);
+    if (!next) setQuery("");
   };
 
   return (
-    <form
-      ref={box}
-      role="search"
-      className={`relative ${className}`}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (!results[0]) return;
-        navigate(`/p/${results[0].slug}`);
-        close();
-      }}
-      onBlur={(e) => {
-        if (!box.current?.contains(e.relatedTarget)) setOpen(false);
-      }}
-      onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-    >
-      <label htmlFor={id} className="sr-only">Search products</label>
-      <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-3.5 size-5 text-muted" />
-      <input
-        id={id}
-        type="search"
-        autoComplete="off"
-        value={query}
-        onFocus={() => setOpen(true)}
-        onChange={(e) => {
-          setQuery(e.target.value);
-          setOpen(true);
-        }}
-        placeholder="Search phones, lamps, kitaben..."
-        className="h-12 w-full rounded-[3px] border border-line bg-surface pl-12 pr-4 placeholder:text-muted"
-      />
-      <p role="status" className="sr-only">{show ? `${results.length} products found` : ""}</p>
-      {show && (
-        <div className="absolute inset-x-0 top-full z-30 mt-1 border border-line bg-surface p-2 shadow-[0_18px_40px_-18px_#17173a99]">
-          {results.length ? (
-            <ul>
-              {results.map((p) => (
-                <li key={p.slug}>
-                  <Link to={`/p/${p.slug}`} onClick={close} className="flex items-center gap-4 rounded-[3px] px-2 py-1.5 hover:bg-page">
-                    <ItemArt shape={p.shape} finish={p.colours[0]!} className="size-12 shrink-0" />
-                    <span className="flex-1 font-medium">{p.name}</span>
-                    <Price paisa={p.price} className="text-sm" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="px-2 py-3">Nothing matches “{query.trim()}”. Try one word, such as lamp or joota.</p>
-          )}
-        </div>
-      )}
-    </form>
+    <Dialog.Root open={open} onOpenChange={change}>
+      <Dialog.Trigger className={className}>Search</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Content aria-describedby={undefined} className="fixed inset-0 z-50 overflow-y-auto text-ink transition-colors duration-300" style={{ background: first ? backdrops[first.department] : "#ffffff" }}>
+          <div className="wrap flex justify-end py-4">
+            <Dialog.Close aria-label="Close search" className="grid size-12 place-items-center rounded-full hover:bg-ink/10"><X /></Dialog.Close>
+          </div>
+          <Dialog.Title className="sr-only">Search</Dialog.Title>
+          <form
+            role="search" className="wrap"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!first) return;
+              change(false);
+              navigate(`/p/${first.slug}`);
+            }}
+          >
+            <input
+              type="search" autoFocus autoComplete="off" spellCheck={false} aria-label="What are you looking for?" placeholder="What do you need?"
+              value={query} onChange={(e) => setQuery(e.target.value)}
+              className="tight w-full border-b-4 border-ink bg-transparent pb-3 text-[clamp(2.8rem,10vw,10rem)] outline-none placeholder:text-ink/60 focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+            />
+          </form>
+          <p role="status" className="wrap mt-4 min-h-7 text-lg">
+            {!query.trim() ? "Try camera, boots, kursi or second hand." : results.length === 0 ? `Nothing matches “${query.trim()}”. Try one simple word.` : <span className="sr-only">{results.length} found</span>}
+          </p>
+          <ul className="wrap mt-2 flex flex-wrap items-end gap-x-[4vw] gap-y-10 pb-16">
+            {results.map((p, i) => (
+              <li key={p.slug} style={{ width: `min(${i === 0 ? 34 : 15}rem, ${i === 0 ? 80 : 40}vw)` }}>
+                <Link to={`/p/${p.slug}`} onClick={() => change(false)} className="group block">
+                  <Thing slug={p.slug} small={i > 0} eager sizes="34rem" className="lift mb-4 max-h-[44vh] w-auto max-w-full transition-transform group-hover:-rotate-2" />
+                  <span className="block font-semibold group-hover:underline">{p.name}</span>
+                  <Price paisa={p.price} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

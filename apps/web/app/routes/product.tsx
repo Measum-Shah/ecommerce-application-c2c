@@ -1,16 +1,13 @@
-import { Star } from "lucide-react";
 import { useEffect, useId, useState } from "react";
-import { data } from "react-router";
-import { Pattern } from "~/components/pattern";
-import { ItemArt } from "~/components/item-art";
+import { data, Link } from "react-router";
+import { ModelView } from "~/components/model-view";
 import { useOpenParcels } from "~/components/parcels";
-import { Stall } from "~/components/product-link";
+import { Thing } from "~/components/thing";
 import { Button, Price } from "~/components/ui";
 import { brand } from "~/lib/brand";
-import { getProduct, getSeller, similarTo } from "~/lib/catalog";
+import { backdrops, getProduct, getSeller, similarTo } from "~/lib/catalog";
 import { cities, deliveryDays } from "~/lib/delivery";
-import { finishes } from "~/lib/finishes";
-import { sampleFit, sampleReviews } from "~/lib/reviews";
+import { sampleReviews } from "~/lib/reviews";
 import { addToCart, rememberViewed, useCart } from "~/lib/store";
 import type { Route } from "./+types/product";
 
@@ -22,19 +19,17 @@ export function loader({ params }: Route.LoaderArgs) {
 
 export const meta: Route.MetaFunction = ({ loaderData }) =>
   loaderData
-    ? [{ title: `${loaderData.product.name} by ${loaderData.seller.name} | ${brand.name}` }, { name: "description", content: loaderData.product.summary }]
+    ? [{ title: `${loaderData.product.name} from ${loaderData.seller.name} | ${brand.name}` }, { name: "description", content: loaderData.product.summary }]
     : [{ title: `Not found | ${brand.name}` }];
 
 export default function ProductPage({ loaderData }: Route.ComponentProps) {
-  // The key resets colour and size when moving from one product to another.
+  // The key resets the chosen option when moving from one product to another.
   return <Product key={loaderData.product.slug} {...loaderData} />;
 }
 
 function Product({ product, seller, similar }: Route.ComponentProps["loaderData"]) {
-  const [colour, setColour] = useState(product.colours[0]!);
-  const onlyOption = product.optionName ? null : product.options[0]!.label;
-  const [option, setOption] = useState<string | null>(onlyOption);
-  const [needsOption, setNeedsOption] = useState(false);
+  const [option, setOption] = useState<string | null>(product.optionName ? null : product.options[0]!.label);
+  const [reminded, setReminded] = useState(false);
   const [city, setCity] = useState("Lahore");
   const openParcels = useOpenParcels();
   const cart = useCart();
@@ -42,136 +37,100 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
 
   useEffect(() => rememberViewed(product.slug), [product.slug]);
 
-  const stock = product.options.find((s) => s.label === option)?.stock ?? 0;
-  const inCart = cart.filter((i) => i.slug === product.slug && i.option === option).reduce((n, i) => n + i.qty, 0);
+  const stock = product.options.find((o) => o.label === option)?.stock ?? 0;
+  const inCart = cart.find((i) => i.slug === product.slug && i.option === option)?.qty ?? 0;
   const allTaken = option !== null && inCart >= stock;
+  const words = product.name.split(" ");
+  // Anybody at full stretch is about 0.95em per letter, so the longest word decides the size.
+  const letters = Math.max(...words.map((w) => w.length));
 
   const add = () => {
     if (!option) {
-      setNeedsOption(true);
-      document.getElementById(`${ids}sizes`)?.scrollIntoView({ block: "center" });
+      setReminded(true);
+      document.getElementById(`${ids}options`)?.scrollIntoView({ block: "center" });
       return;
     }
-    addToCart({ slug: product.slug, colour, option: option, qty: 1 });
+    addToCart({ slug: product.slug, option, qty: 1 });
     openParcels();
   };
-  const wall = product.department === "Home" || product.department === "Books" || product.department === "Beauty" ? "wall-sun" : "wall-sea";
 
   return (
     <>
-      <div className="wrap grid gap-x-14 gap-y-8 pt-8 lg:grid-cols-[1.35fr_1fr]">
-        <div className="grid grid-cols-5 content-start gap-3">
-          <div className={`${wall} col-span-5 flex h-[min(62vh,30rem)] justify-center px-6 pt-8 md:h-[min(80vh,48rem)]`}>
-            <div className="arch shop-light flex h-full w-full max-w-[38rem] items-end justify-center px-6 pb-5 pt-[16%]">
-            <div className="flex h-full min-h-0 w-full items-end justify-center" style={{ viewTransitionName: "product-art" }}>
-            <ItemArt shape={product.shape} finish={colour} label={`${product.name} in ${finishes[colour].name}, front`} className="max-h-full w-auto max-w-full" />
-            </div>
-            </div>
-          </div>
-          <div className="col-span-3 h-72 overflow-hidden bg-lamp md:h-[26rem]">
-            <ItemArt shape={product.shape} finish={colour} view="detail" label="Close-up" className="size-full" />
-          </div>
-          <div className="col-span-2 grid h-60 place-items-center p-4 md:h-80 bg-lamp">
-            <ItemArt shape={product.shape} finish={colour} view="back" label="Back" className="size-full" />
-          </div>
+      <div className="text-ink lg:grid lg:grid-cols-[1fr_27rem]" style={{ background: backdrops[product.department] }}>
+        <div className="relative flex h-[82svh] items-center justify-center overflow-hidden lg:sticky lg:top-0 lg:h-svh">
+          <h1 className="wide absolute inset-x-0 top-[5.5rem] px-[clamp(1rem,3.2vw,3.5rem)] text-[length:var(--m)] lg:top-24 lg:text-[length:var(--d)]"
+            style={{ ["--m" as string]: `min(${98 / letters}vw, 20vw)`, ["--d" as string]: `min(calc((100vw - 34rem) / ${letters * 0.95}), 17vw, ${70 / words.length}svh)` }}>
+            {words.map((w) => <span key={w} className="block">{w}{" "}</span>)}
+          </h1>
+          <ModelView product={product} />
         </div>
 
-        <div className="lg:sticky lg:top-6 lg:self-start">
-          <h1 className="title text-3xl md:text-[2.6rem]">{product.name}</h1>
-          <p className="mt-3 text-muted">Sold by {seller.name} in {seller.city}</p>
-          <Price paisa={product.price} was={product.was} className="mt-5 block text-2xl font-semibold" />
-          <p className="mt-5 max-w-[60ch]">{product.summary}</p>
-          {product.wear && <p className="mt-4 border-l-4 border-offer pl-4"><strong className="font-semibold">Used.</strong> {product.wear}</p>}
+        <div className="bg-page px-6 pb-10 pt-8 text-text md:px-10 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:px-9 lg:pt-24">
+          <Price paisa={product.price} was={product.was} className="text-3xl font-semibold" />
+          <p className="mt-1 text-muted">Sold by {seller.name}, {seller.city}</p>
+          <p className="mt-6 text-xl leading-snug">{product.summary}</p>
+          {product.wear && <p className="mt-5"><strong className="font-semibold">Used.</strong> {product.wear}</p>}
 
-          {product.colours.length > 1 && (
-            <fieldset className="mt-7">
-              <legend className="font-semibold">Colour: <span className="font-normal">{finishes[colour].name}</span></legend>
-              <div className="mt-3 flex gap-3">
-                {product.colours.map((c) => (
-                  <label key={c} className="relative block h-16 w-24 cursor-pointer overflow-hidden border-2 border-transparent has-checked:border-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
-                    <input type="radio" name="colour" checked={c === colour} onChange={() => setColour(c)} className="sr-only" />
-                    <span className="sr-only">{finishes[c].name}</span>
-                    <Pattern finish={c} scale={0.7} />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          {!onlyOption && (
-            <fieldset id={`${ids}sizes`} className="mt-7" aria-describedby={`${ids}hint`}>
+          {product.optionName && (
+            <fieldset id={`${ids}options`} className="mt-7" aria-describedby={`${ids}hint`}>
               <legend className="font-semibold">{product.optionName}</legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {product.options.map((s) => (
-                  <label key={s.label} className="relative grid h-12 min-w-14 cursor-pointer place-items-center rounded-[3px] border border-muted px-3 font-semibold has-checked:border-text has-checked:bg-text has-checked:text-page has-disabled:cursor-not-allowed has-disabled:border-line has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
-                    <input
-                      type="radio" name="option" disabled={s.stock === 0} checked={s.label === option} className="sr-only"
-                      onChange={() => { setOption(s.label); setNeedsOption(false); }}
-                    />
-                    {s.label}
-                    {s.stock === 0 && <span className="sr-only"> sold out</span>}
+              <div className="-ml-3 mt-1 flex flex-wrap">
+                {product.options.map((o) => (
+                  <label key={o.label} className="tight relative cursor-pointer rounded-full px-3 pb-2 pt-1 text-5xl transition-[font-stretch] duration-300 hover:[font-stretch:80%] has-checked:[font-stretch:120%] has-checked:font-extrabold has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-disabled:opacity-60 has-disabled:[font-stretch:62%] has-focus-visible:outline-3 has-focus-visible:outline-[#2b50ff]">
+                    <input type="radio" name="option" disabled={o.stock === 0} checked={o.label === option} className="sr-only" onChange={() => { setOption(o.label); setReminded(false); }} />
+                    {o.label}{o.stock === 0 && <span className="sr-only"> sold out</span>}
                   </label>
                 ))}
               </div>
             </fieldset>
           )}
-          <p id={`${ids}hint`} role="status" className={`mt-3 min-h-7 ${needsOption ? "font-semibold text-link" : "text-muted"}`}>
-            {needsOption ? `Choose ${product.optionName?.toLowerCase()} first.` : option ? (stock <= 3 ? `Only ${stock} left` : "In stock") : product.options.some((o) => o.stock === 0) ? "Crossed-out choices are sold out." : ""}
+          <p id={`${ids}hint`} role="status" className={`mt-4 min-h-6 ${reminded ? "font-semibold text-link" : "text-muted"}`}>
+            {reminded ? `Choose a ${product.optionName?.toLowerCase()} first.` : !option ? "Crossed-out sizes are sold out." : stock === 1 ? "Only one of these exists here." : stock <= 3 ? `Only ${stock} left` : "In stock"}
           </p>
-
-          <div className="sticky bottom-0 z-20 -mx-4 mt-4 bg-page px-4 py-3 lg:static lg:m-0 lg:mt-4 lg:p-0">
-            <Button onClick={add} disabled={allTaken} className="w-full text-lg">
-              {allTaken ? "All of these are in your cart" : "Add to cart"}
-            </Button>
+          <div className="sticky bottom-3 z-20 mt-3 lg:static">
+            <Button onClick={add} disabled={allTaken} className="min-h-14 w-full text-lg">{allTaken ? "It's in your cart" : "Add to cart"}</Button>
           </div>
 
-          <div className="mt-7 border-t border-line pt-5">
-            <label htmlFor={`${ids}city`} className="font-semibold">Deliver to</label>{" "}
-            <select id={`${ids}city`} value={city} onChange={(e) => setCity(e.target.value)} className="ml-2 h-11 rounded-[3px] border border-line bg-surface px-3">
+          <p className="mt-7">
+            <label htmlFor={`${ids}city`}>Arrives in</label>{" "}
+            <select id={`${ids}city`} value={city} onChange={(e) => setCity(e.target.value)} className="h-10 cursor-pointer border-b-2 border-text bg-page font-semibold">
               {cities.map((c) => <option key={c}>{c}</option>)}
-            </select>
-            <p className="mt-3">Arrives in {deliveryDays(seller, city)}. Delivery costs <Price paisa={seller.delivery} className="text-[0.95rem]" />, and you can pay cash on delivery.</p>
-          </div>
-
-          <dl className="mt-6 divide-y divide-line border-y border-line">
+            </select>{" "}
+            in {deliveryDays(seller, city)}. Delivery is <Price paisa={seller.delivery} />, and you can pay {seller.name} in cash when it comes.
+          </p>
+          <dl className="mt-7">
             {product.facts.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 py-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
+              <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 border-t border-line py-2.5"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
             ))}
           </dl>
         </div>
       </div>
 
-      <section aria-labelledby="reviews" className="wrap mt-24 grid gap-12 lg:grid-cols-[1fr_1.35fr]">
-        <div>
-          <h2 id="reviews" className="title text-3xl">What buyers say</h2>
-          <p className="mt-3 text-muted">These are sample reviews. Real ones appear only after a delivered order.</p>
-          {product.shape === "kurta" || product.shape === "khussa" ? (
-            <dl className="mt-7 max-w-sm space-y-3">
-              {sampleFit.map((f) => (
-                <div key={f.label}>
-                  <div className="flex items-baseline justify-between"><dt>{f.label}</dt><dd className="figures text-sm">{f.share}%</dd></div>
-                  <div aria-hidden="true" className="mt-1 h-2 bg-sunken"><div className="h-full bg-text" style={{ width: `${f.share}%` }} /></div>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-        </div>
-        <ul className="divide-y divide-line border-y border-line">
-          {sampleReviews.map((r) => (
-            <li key={r.by} className="py-6">
-              <span className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5`}>
-                {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`size-4 ${n <= r.rating ? "fill-offer text-[#b57700]" : "text-line"}`} />)}
-              </span>
-              <p className="mt-2 max-w-[60ch] text-lg">{r.text}</p>
-              <p className="mt-1 text-[0.95rem] text-muted">{r.by}</p>
+      <section aria-labelledby="reviews" className="wrap py-28">
+        <h2 id="reviews" className="text-muted">What buyers say. These are samples, and real reviews will only come from delivered orders.</h2>
+        <ul>
+          {sampleReviews.map((r, i) => (
+            <li key={r.text} className={`mt-14 max-w-[min(100%,54rem)] ${["", "ml-auto md:text-right", "md:ml-[12vw]"][i]}`}>
+              <p className="text-[clamp(1.7rem,3.6vw,3.6rem)] font-medium leading-[1.1] tracking-[-0.03em]">“{r.text}”</p>
+              <p className="mt-3 text-muted">{r.rating} out of 5</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section aria-labelledby="similar" className="wrap mt-24">
-        <h2 id="similar" className="title mb-9 text-3xl">Close to this one</h2>
-        <Stall products={similar} label="Similar products" />
+      <section aria-labelledby="similar" className="overflow-hidden bg-quiet pb-24 pt-20">
+        <h2 id="similar" className="wide wrap text-[clamp(2.2rem,6.4vw,7rem)]">Goes well with it</h2>
+        <ul className="wrap mt-[-1vw] flex flex-wrap items-end justify-center gap-y-12">
+          {similar.map((p, i) => (
+            <li key={p.slug} className="-mx-[1.5vw]" style={{ width: `max(${[27, 20, 24, 18, 21][i]}vw, 9.5rem)`, marginBottom: `${[0, 7, 1, 9, 3][i]}vw` }}>
+              <Link to={`/p/${p.slug}`} viewTransition className="group block text-center">
+                <Thing slug={p.slug} sizes="27vw" className="lift mx-auto max-h-[34vw] w-auto max-w-[92%] transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105" />
+                <span className="mt-5 block font-semibold group-hover:underline">{p.name}</span>
+                <Price paisa={p.price} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

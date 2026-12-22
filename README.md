@@ -1,4 +1,4 @@
-# Chowk (working name)
+# Allkind
 
 A marketplace where anyone can sell anything, new or used. Built with MongoDB, Express, React and Node.js.
 
@@ -28,7 +28,9 @@ npm run test:e2e
 | Path | What it holds |
 | --- | --- |
 | `apps/web/app/routes` | Pages |
-| `apps/web/app/components` | Shared parts, patterns and product artwork |
+| `apps/web/app/components` | Scroll flight, product list, rummage table, 3D viewer and shared parts |
+| `apps/web/public/things`, `models` | Studio pictures and 3D models of the sample products |
+| `tools/studio` | Scripts that made those pictures and models |
 | `apps/web/app/lib` | Catalog, cart, money and seller logic, with tests |
 | `apps/web/app/app.css` | Colours, typefaces and motion |
 | `apps/web/app/lib/brand.ts` | Platform name and tagline |
@@ -43,5 +45,7 @@ npm run test:e2e
 - [ ] Phase 5: ledger, payouts and admin
 - [ ] Phase 6: AI features, without an LLM API
 - [ ] Phase 7: security review and launch
+
+The sample products are 3D scans from [Poly Haven](https://polyhaven.com), released as CC0. The pictures were rendered for this project from those scans.
 
 Phase 1 uses sample data from `apps/web/app/lib`. Nothing is saved on a server yet.

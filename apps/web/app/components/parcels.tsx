@@ -1,11 +1,11 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Minus, Plus, ShoppingBag, X } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { describe, toParcels, totals, type CartLine } from "~/lib/cart";
+import { backdrops } from "~/lib/catalog";
 import { changeQuantity, useCart } from "~/lib/store";
-import { Pattern } from "./pattern";
-import { ItemArt } from "./item-art";
+import { Thing } from "./thing";
 import { Button, Price } from "./ui";
 
 const OpenParcels = createContext<() => void>(() => {});
@@ -22,51 +22,38 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
       {children}
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-[#0b0b22]/60" />
-          <Dialog.Content aria-describedby={undefined} className="panel fixed inset-y-0 right-0 z-50 flex w-full max-w-lg flex-col bg-page">
-            <header className="flex items-start justify-between gap-4 px-6 pb-4 pt-6">
-              <Dialog.Title className="title text-2xl">
-                {parcels.length === 0 ? "Your cart is empty" : parcels.length === 1 ? "One parcel" : `${parcels.length} parcels`}
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+          <Dialog.Content aria-describedby={undefined} className="panel fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col bg-page">
+            <header className="flex items-start justify-between gap-4 px-6 pb-5 pt-6">
+              <Dialog.Title className="wide text-4xl">
+                {parcels.length === 0 ? "Nothing yet" : parcels.length === 1 ? "One parcel" : `${parcels.length} parcels`}
               </Dialog.Title>
-              <Dialog.Close aria-label="Close cart" className="grid size-11 shrink-0 place-items-center rounded-[3px] hover:bg-sunken">
-                <X />
-              </Dialog.Close>
+              <Dialog.Close aria-label="Close cart" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-quiet"><X /></Dialog.Close>
             </header>
 
             {parcels.length === 0 ? (
               <div className="px-6">
                 <p>Add something you like and it will wait for you here.</p>
-                <Button className="mt-6" onClick={close}>Keep browsing</Button>
+                <Button className="mt-6" onClick={close}>Keep looking</Button>
               </div>
             ) : (
               <>
-                <div className="flex-1 space-y-5 overflow-y-auto px-6 pb-6">
-                  {parcels.length > 1 && (
-                    <p className="text-muted">Each shop sends its own parcel, so they can arrive on different days.</p>
-                  )}
+                <div className="flex-1 space-y-9 overflow-y-auto px-6 pb-8">
+                  {parcels.length > 1 && <p className="text-muted">Each seller sends their own parcel, so they can arrive on different days.</p>}
                   {parcels.map(({ seller, lines }) => (
-                    <section key={seller.id} aria-label={`Parcel from ${seller.name}`} className="bg-surface">
-                      <div className="h-5 overflow-hidden"><Pattern finish={seller.pattern} scale={0.5} /></div>
-                      <h3 className="px-4 pt-4 font-semibold">
-                        {seller.name} <span className="font-normal text-muted">from {seller.city}</span>
+                    <section key={seller.id} aria-label={`Parcel from ${seller.name}`}>
+                      <h3 className="flex justify-between gap-4 border-b-2 border-text pb-2">
+                        <span><span className="font-semibold">{seller.name}</span> <span className="text-muted">from {seller.city}</span></span>
+                        <span className="text-muted">delivery <Price paisa={seller.delivery} /></span>
                       </h3>
-                      <ul className="divide-y divide-line px-4">
-                        {lines.map((line) => (
-                          <Line key={line.slug + line.colour + line.option} line={line} onOpen={close} />
-                        ))}
-                      </ul>
-                      <p className="flex justify-between border-t border-dashed border-line px-4 py-3 text-[0.95rem]">
-                        Delivery <Price paisa={seller.delivery} />
-                      </p>
+                      <ul>{lines.map((line) => <Line key={line.slug + line.option} line={line} onOpen={close} />)}</ul>
                     </section>
                   ))}
                 </div>
-                <footer className="border-t border-line bg-surface px-6 py-5">
-                  <p className="flex items-baseline justify-between text-lg font-semibold">
-                    Total <Price paisa={sum.total} className="text-xl" />
-                  </p>
-                  <Button disabled className="mt-4 w-full">Checkout</Button>
-                  <p className="mt-2 text-sm text-muted">Checkout is built in phase 4. Your cart is saved on this device.</p>
+                <footer className="border-t border-line px-6 py-5">
+                  <p className="flex items-baseline justify-between text-2xl font-semibold">Total <Price paisa={sum.total} /></p>
+                  <Button disabled className="mt-4 w-full">Check out</Button>
+                  <p className="mt-2 text-sm text-muted">Checkout arrives in phase 4. Your cart is saved on this device.</p>
                 </footer>
               </>
             )}
@@ -79,37 +66,36 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
 
 function Line({ line, onOpen }: { line: CartLine; onOpen: () => void }) {
   const { product, qty } = line;
-  const step = "grid size-10 place-items-center hover:bg-page disabled:opacity-35";
+  const step = "grid size-10 place-items-center rounded-full hover:bg-quiet disabled:opacity-35";
   return (
-    <li className="flex gap-4 py-4">
-      <ItemArt shape={product.shape} finish={line.colour} className="h-24 w-20 shrink-0" />
+    <li className="flex items-center gap-5 py-4">
+      <span className="block size-28 shrink-0 rounded-full p-4" style={{ background: backdrops[product.department] }}>
+        <Thing slug={product.slug} small className="size-full object-contain" />
+      </span>
       <div className="min-w-0 flex-1">
-        <Link to={`/p/${product.slug}`} onClick={onOpen} className="font-semibold underline-offset-4 hover:underline">{product.name}</Link>
-        <p className="text-[0.95rem] text-muted">{describe(line)}</p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          <div className="flex items-center border border-line">
+        <Link to={`/p/${product.slug}`} onClick={onOpen} className="text-lg font-semibold underline-offset-4 hover:underline">{product.name}</Link>
+        {describe(line) && <p className="text-muted">{describe(line)}</p>}
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <div className="-ml-2.5 flex items-center">
             <button type="button" className={step} onClick={() => changeQuantity(line, qty - 1)} aria-label={qty === 1 ? `Remove ${product.name}` : `One fewer ${product.name}`}>
               {qty === 1 ? <X className="size-4" /> : <Minus className="size-4" />}
             </button>
-            <span className="figures w-8 text-center text-sm" aria-label={`Quantity ${qty}`}>{qty}</span>
-            <button type="button" className={step} disabled={qty >= line.stock} onClick={() => changeQuantity(line, qty + 1)} aria-label={`One more ${product.name}`}>
-              <Plus className="size-4" />
-            </button>
+            <span className="figures w-6 text-center font-semibold" aria-label={`Quantity ${qty}`}>{qty}</span>
+            <button type="button" className={step} disabled={qty >= line.stock} onClick={() => changeQuantity(line, qty + 1)} aria-label={`One more ${product.name}`}><Plus className="size-4" /></button>
           </div>
-          <Price paisa={product.price * qty} className="text-[0.95rem] font-medium" />
+          <Price paisa={product.price * qty} className="font-semibold" />
         </div>
       </div>
     </li>
   );
 }
 
-export function CartButton() {
+export function CartButton({ className }: { className: string }) {
   const open = useOpenParcels();
   const count = useCart().reduce((n, i) => n + i.qty, 0);
   return (
-    <button type="button" onClick={open} aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`} className="relative grid size-11 place-items-center rounded-[3px] hover:bg-black/10 dark:hover:bg-white/15">
-      <ShoppingBag className="size-5" />
-      {count > 0 && <span className="figures absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-action px-1 text-[0.7rem] text-white">{count}</span>}
+    <button type="button" onClick={open} aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`} className={className}>
+      Cart{count > 0 && <span className="figures ml-1.5 inline-grid h-6 min-w-6 place-items-center rounded-full bg-[#2b50ff] px-1.5 text-sm text-white">{count}</span>}
     </button>
   );
 }

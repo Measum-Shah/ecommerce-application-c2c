@@ -1,12 +1,12 @@
 import { useId, useState, type ReactNode } from "react";
 import { describe } from "~/lib/cart";
-import { getProduct } from "~/lib/catalog";
+import { backdrops, getProduct } from "~/lib/catalog";
 import { formatPrice } from "~/lib/money";
 import type { Task } from "~/lib/seller-day";
-import { ItemArt } from "./item-art";
+import { Thing } from "./thing";
 import { Button } from "./ui";
 
-const field = "w-full rounded-[3px] border border-muted bg-surface px-3 py-2.5";
+const field = "w-full rounded-2xl border-2 border-line bg-page px-4 py-2.5";
 
 /** One job in the seller's queue. `onDone` receives the words shown afterwards. */
 export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: boolean; onToggle: () => void; onDone: (result: string) => void }) {
@@ -22,24 +22,24 @@ export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: bo
   const count = task.kind === "pack" ? task.items.reduce((n, i) => n + i.qty, 0) : 0;
   const detail =
     task.kind === "pack" ? `${count} ${count === 1 ? "item" : "items"} to ${task.city}`
-    : task.kind === "stock" ? `${product.name}, ${task.option}, ${task.left} left`
+    : task.kind === "stock" ? `${product.name}, ${task.left} left`
     : product.name;
 
   return (
-    <li className={open ? "bg-surface" : ""}>
+    <li>
       <h3>
-        <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="flex w-full items-center gap-4 px-3 py-4 text-left hover:bg-surface md:px-5">
-          <ItemArt shape={product.shape} finish={lead.colour} className="size-14 shrink-0" />
+        <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="flex w-full items-center gap-4 group py-4 text-left">
+          <span className="block size-20 shrink-0 overflow-hidden rounded-full p-3 md:size-24" style={{ background: backdrops[product.department] }}><Thing slug={product.slug} small className="size-full object-contain" /></span>
           <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <span>
-            <span className="block text-lg font-semibold leading-snug">{title}</span>
+            <span className={`tight row-name block text-[clamp(1.9rem,3.4vw,3.4rem)] group-hover:[font-stretch:84%] ${open ? "!font-extrabold ![font-stretch:112%]" : ""}`}>{title}</span>
             <span className="block text-muted">{detail}</span>
           </span>
-          <span className={`text-[0.95rem] sm:max-w-[9.5rem] sm:text-right ${task.late ? "font-semibold text-link" : "text-muted"}`}>{task.due}</span>
+          <span className={`text-[0.95rem] sm:shrink-0 sm:text-right ${task.late ? "font-semibold text-link" : "text-muted"}`}>{task.due}</span>
           </span>
         </button>
       </h3>
-      <div id={id} hidden={!open} className="px-3 pb-6 md:pl-[5.75rem] md:pr-5">
+      <div id={id} hidden={!open} className="pb-8 md:pl-28">
         <Work task={task} onDone={onDone} />
       </div>
     </li>
@@ -58,9 +58,9 @@ function Work({ task, onDone }: { task: Task; onDone: (result: string) => void }
         <>
           <ul className="space-y-1">
             {task.items.map((item, i) => (
-              <li key={item.slug + item.colour + item.option}>
+              <li key={item.slug + item.option}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3">
-                  <input type="checkbox" checked={picked.includes(i)} onChange={() => setPicked((p) => (p.includes(i) ? p.filter((n) => n !== i) : [...p, i]))} className="size-5 accent-[var(--action)]" />
+                  <input type="checkbox" checked={picked.includes(i)} onChange={() => setPicked((p) => (p.includes(i) ? p.filter((n) => n !== i) : [...p, i]))} className="size-5 accent-[#2b50ff]" />
                   <span className={picked.includes(i) ? "text-muted line-through" : ""}>
                     {item.qty} × {[getProduct(item.slug)!.name, describe(item)].filter(Boolean).join(", ")}
                   </span>
@@ -80,7 +80,7 @@ function Work({ task, onDone }: { task: Task; onDone: (result: string) => void }
           <p>Reason: {task.reason}. Refund if accepted: <span className="figures text-[0.95rem]">{formatPrice(task.refund)}</span>.</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button onClick={() => onDone(`Return accepted for order ${task.order}`)}>Accept return</Button>
-            <Button tone="quiet" onClick={() => onDone(`Return declined for order ${task.order}`)}>Decline return</Button>
+            <Button tone="line" onClick={() => onDone(`Return declined for order ${task.order}`)}>Decline return</Button>
           </div>
         </>
       );

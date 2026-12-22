@@ -33,7 +33,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const missing = isRouteErrorResponse(error) && error.status === 404;
   return (
     <main className="wrap grid min-h-screen content-center justify-items-start gap-5">
-      <h1 className="title text-4xl md:text-6xl">{missing ? "This page isn't here" : "This page didn't load"}</h1>
+      <h1 className="wide text-5xl md:text-8xl">{missing ? "This page isn't here" : "This page didn't load"}</h1>
       <p>{missing ? "The product may have been removed, or the link is wrong." : "Reload the page to try again."}</p>
       <Link to="/" className={buttonClass()}>Go to the shop</Link>
     </main>

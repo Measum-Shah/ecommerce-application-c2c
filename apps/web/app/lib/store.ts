@@ -43,10 +43,10 @@ function savedList<T>(key: string, isValid: (value: T) => boolean) {
 }
 
 const cart = savedList<CartItem>(
-  "cart",
-  (i) => !!i && typeof i.qty === "number" && i.qty > 0 && !!getProduct(i.slug)?.colours.includes(i.colour),
+  "allkind-cart",
+  (i) => !!i && typeof i.qty === "number" && i.qty > 0 && !!getProduct(i.slug)?.options.some((o) => o.label === i.option),
 );
-const viewed = savedList<string>("viewed", (slug) => !!getProduct(slug));
+const viewed = savedList<string>("allkind-viewed", (slug) => !!getProduct(slug));
 
 export const useCart = cart.use;
 export const addToCart = (item: CartItem) => cart.set(addItem(cart.get(), item));

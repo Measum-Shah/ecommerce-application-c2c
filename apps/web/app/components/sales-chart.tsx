@@ -17,7 +17,7 @@ export function SalesChart({ days }: { days: Day[] }) {
   return (
     <figure>
       <figcaption aria-live="polite" className="flex flex-wrap items-baseline gap-x-3">
-        <span className="figures text-xl font-semibold">{formatPrice(shown.amount)}</span>
+        <span className="figures text-3xl font-semibold">{formatPrice(shown.amount)}</span>
         <span className="text-muted">{picked === null ? "Best day, " : ""}{shown.label}</span>
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 w-full" role="group" aria-label="Sales for each of the last 14 days" onMouseLeave={() => setPicked(null)}>
@@ -33,7 +33,7 @@ export function SalesChart({ days }: { days: Day[] }) {
             onMouseEnter={() => setPicked(i)} onFocus={() => setPicked(i)} onBlur={() => setPicked(null)} onClick={() => setPicked(i)}
           >
             <rect x={LEFT + i * slot} y={TOP} width={slot} height={H - TOP} fill="transparent" />
-            <rect x={LEFT + i * slot + 3} y={y(d.amount)} width={slot - 6} height={H - BOTTOM - y(d.amount)} fill={i === (picked ?? best) ? "var(--action)" : "var(--text)"} />
+            <rect x={LEFT + i * slot + 3} y={y(d.amount)} width={slot - 6} height={H - BOTTOM - y(d.amount)} fill={i === (picked ?? best) ? "#2b50ff" : "var(--text)"} />
             {(i % 3 === 0 || i === days.length - 1) && i !== days.length - 2 && (
               <text x={i === days.length - 1 ? W : LEFT + i * slot + slot / 2} y={H - 8} textAnchor={i === days.length - 1 ? "end" : "middle"} fontSize="13" fill="var(--muted)">{d.short}</text>
             )}
