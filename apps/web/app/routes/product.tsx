@@ -81,7 +81,7 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
 
           {product.colours.length > 1 && (
             <fieldset className="mt-7">
-              <legend className="font-semibold">Pattern: <span className="font-normal">{finishes[colour].name}</span></legend>
+              <legend className="font-semibold">Colour: <span className="font-normal">{finishes[colour].name}</span></legend>
               <div className="mt-3 flex gap-3">
                 {product.colours.map((c) => (
                   <label key={c} className="relative block h-16 w-24 cursor-pointer overflow-hidden border-2 border-transparent has-checked:border-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">

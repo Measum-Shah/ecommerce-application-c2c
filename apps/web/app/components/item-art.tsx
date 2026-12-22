@@ -36,7 +36,9 @@ export function ItemArt({ shape, finish, view = "front", hanging = false, label 
   const id = useId();
   const look = finishes[finish];
   const [x, y, w, h] = boxes[shape];
-  const box = view === "detail" ? [x + w * 0.3, y + h * 0.24, w * 0.42, h * 0.42] : hanging ? [20, -2, 360, 502] : [x, y, w, h];
+  // A phone screen says little up close, so its close-up is the camera side.
+  const phoneCloseUp = shape === "phone" && view === "detail";
+  const box = phoneCloseUp ? [130, 92, 104, 104] : view === "detail" ? [x + w * 0.3, y + h * 0.24, w * 0.42, h * 0.42] : hanging ? [20, -2, 360, 502] : [x, y, w, h];
   return (
     <svg
       viewBox={box.join(" ")}
@@ -59,7 +61,7 @@ export function ItemArt({ shape, finish, view = "front", hanging = false, label 
       {hanging && (
         <path d="M200 66V34c0-9 13-9 13-20 0-9-9-15-17-13M200 42L128 80M200 42l72 38" fill="none" stroke="#9299bd" strokeWidth="5" strokeLinecap="round" />
       )}
-      <Shape shape={shape} fill={`url(#${id}c)`} shade={`url(#${id}s)`} trim={look.accent} dark={look.motif} back={view === "back"} />
+      <Shape shape={shape} fill={`url(#${id}c)`} shade={`url(#${id}s)`} trim={look.accent} dark={look.motif} back={view === "back" || phoneCloseUp} />
     </svg>
   );
 }
@@ -227,7 +229,7 @@ function Shape({ shape, fill, shade, trim, dark, back }: Parts) {
       return (
         <g>
           <path d="M194 232h12v150h-12z" fill="#8d7a63" />
-          <path d="M200 262Q246 270 236 316T214 384H186Q172 360 164 316T200 262Z" fill="#17173a" />
+          <path d="M200 262Q246 270 236 316T214 384H186Q172 360 164 316T200 262Z" fill="#0d6b7a" />
           <path d="M176 316Q200 330 226 312" fill="none" stroke="#ffb21a" strokeWidth="7" />
           <path d="M150 384H250Q262 384 264 400V448H136V400Q138 384 150 384Z" fill="#8d7a63" />
           <path d="M136 430H264V448H136Z" fill="#6d5c48" />
