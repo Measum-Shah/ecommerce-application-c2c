@@ -49,7 +49,7 @@ export default function SellerToday() {
           <ul className="flex lg:block">
             <li><Link to="/seller" aria-current="page" className="flex min-h-12 items-center gap-3 bg-white px-5 font-semibold text-ink"><House className="size-5" /> Today</Link></li>
             {later.map(({ name, icon: Icon }) => (
-              <li key={name} className="flex min-h-12 shrink-0 items-center gap-3 px-5 text-[#a5a9cf]">
+              <li key={name} className="relative flex min-h-12 shrink-0 items-center gap-3 px-5 text-[#a5a9cf]">
                 <Icon className="size-5" /> {name}<span className="sr-only"> (not built yet)</span>
               </li>
             ))}
