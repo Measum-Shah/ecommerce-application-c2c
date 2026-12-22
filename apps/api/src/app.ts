@@ -17,7 +17,7 @@ export function createApp() {
   const app = express();
   app.disable("x-powered-by");
   // The website runs beside the API and passes the visitor's address on.
-  app.set("trust proxy", "loopback");
+  app.set("trust proxy", config.TRUST_PROXY === "1" ? "loopback, uniquelocal" : "loopback");
   app.use(helmet());
 
   app.get("/health", (_req, res) => {

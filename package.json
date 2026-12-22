@@ -1,7 +1,7 @@
 {
   "name": "marketplace",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "type": "module",
   "workspaces": [
     "apps/*"
@@ -15,6 +15,9 @@
     "build": "npm run build -w @marketplace/web",
     "start": "concurrently -k -n api,web,ai \"npm run start -w @marketplace/api\" \"npm run start -w @marketplace/web\" \"npm run start -w @marketplace/ai\"",
     "admin": "npm run admin -w @marketplace/api --",
+    "backup": "npm run backup -w @marketplace/api --",
+    "restore": "npm run restore -w @marketplace/api --",
+    "check:search": "npm run check:search -w @marketplace/api",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",
     "test:e2e": "npm run test:e2e -w @marketplace/web"

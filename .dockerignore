@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+**/build
+**/.data*
+**/.models*
+.env
+.git
+tools/studio
+backups

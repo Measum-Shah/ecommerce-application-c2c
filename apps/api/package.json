@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "node --watch src/server.ts",
     "start": "node src/server.ts",
+    "backup": "node src/scripts/backup.ts backup",
+    "restore": "node src/scripts/backup.ts restore",
+    "check:search": "node src/scripts/check-search.ts",
     "admin": "node src/scripts/make-admin.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

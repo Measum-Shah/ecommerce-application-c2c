@@ -1,0 +1,36 @@
+# Production on one server: docker compose up -d --build
+# Needs WEB_URL, SMTP_URL and MAIL_FROM in .env, and a proxy such as Caddy in front of port 3000 for HTTPS.
+services:
+  mongo:
+    image: mongo:8
+    command: ["mongod", "--replSet", "allkind", "--bind_ip_all"]
+    volumes: ["mongo:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch { rs.initiate({ _id: 'allkind', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+  api:
+    build: { context: ., target: api }
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/allkind?replicaSet=allkind
+      AI_URL: http://ai:4001
+      WEB_URL: ${WEB_URL:?Set WEB_URL to the site's https address}
+      SMTP_URL: ${SMTP_URL:?Set SMTP_URL to your email server}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      TRUST_PROXY: "1"
+    volumes: ["uploads:/data/uploads"]
+    depends_on: { mongo: { condition: service_healthy } }
+    restart: unless-stopped
+  ai:
+    build: { context: ., target: ai }
+    volumes: ["models:/models"]
+    mem_limit: 2500m
+    restart: unless-stopped
+  web:
+    build: { context: ., target: web }
+    environment: { API_URL: "http://api:4000", WEB_URL: "${WEB_URL}" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { api: { condition: service_healthy } }
+    restart: unless-stopped
+volumes: { mongo: {}, uploads: {}, models: {} }
