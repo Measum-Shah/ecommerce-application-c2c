@@ -68,7 +68,7 @@ test("an order goes from cart to door, then comes back as a return", async ({ pa
   await go(buyer, `/orders/${number}`);
   await expect(buyer.getByText("Refunded").first()).toBeVisible();
   await go(buyer, "/p/alarm-clock");
-  await expect(buyer.getByText("Loud enough for the whole street.")).toBeVisible();
+  await expect(buyer.getByText("Loud enough for the whole street.").first()).toBeVisible();
   await seller.context().close();
 });
 

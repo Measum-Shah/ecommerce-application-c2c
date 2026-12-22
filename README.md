@@ -11,6 +11,8 @@ npm install
 npm run dev
 ```
 
+On Windows you can double-click `start.bat` instead.
+
 Open http://localhost:5173 when the terminal says `API ready`.
 
 The first start needs the internet and takes a few minutes. It creates `.env`, downloads its own MongoDB, adds sample shops and orders, and downloads about 280 MB of AI models. The site works while the models download. After that it runs without the internet.
