@@ -149,3 +149,9 @@
 @keyframes panel-in {
   from { transform: translateX(100%); }
 }
+
+.bolt-open { animation: bolt-open 0.45s ease-out; }
+@keyframes bolt-open {
+  from { opacity: 0; }
+  40% { opacity: 0; }
+}

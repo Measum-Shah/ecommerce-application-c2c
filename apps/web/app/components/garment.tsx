@@ -53,7 +53,7 @@ function Hanger() {
     <path
       d="M200 66V34c0-9 13-9 13-20 0-9-9-15-17-13M200 42L128 80M200 42l72 38"
       fill="none"
-      stroke="#8d7a63"
+      stroke="#9299bd"
       strokeWidth="5"
       strokeLinecap="round"
     />
