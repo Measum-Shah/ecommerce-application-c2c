@@ -28,7 +28,7 @@ export function ProductCaption({ product, children }: { product: Product; childr
 /** One bazaar stall: clothes hang from the rail, everything else stands on the shelf. */
 export function Stall({ products, label }: { products: Product[]; label: string }) {
   return (
-    <ul aria-label={label} className="no-scrollbar flex snap-x snap-proximity overflow-x-auto">
+    <ul aria-label={label} className="no-scrollbar relative flex snap-x snap-proximity overflow-x-auto">
       {products.map((p) => {
         const hanging = canHang(p.shape);
         return (
