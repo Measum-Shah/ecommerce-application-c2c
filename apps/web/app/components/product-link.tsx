@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useViewTransitionState } from "react-router";
 import { getSeller, type Product } from "~/lib/catalog";
-import { Garment } from "./garment";
+import { ItemArt } from "./item-art";
 import { Price } from "./ui";
 
 /** The picture grows into the product page when this product is opened. */
@@ -9,7 +9,7 @@ export function ProductArt({ product, hanging, className }: { product: Product; 
   const opening = useViewTransitionState(`/p/${product.slug}`);
   return (
     <div style={{ viewTransitionName: opening ? "product-art" : undefined }}>
-      <Garment shape={product.shape} fabric={product.colours[0]!} hanging={hanging} className={className} />
+      <ItemArt shape={product.shape} finish={product.colours[0]!} hanging={hanging} className={className} />
     </div>
   );
 }

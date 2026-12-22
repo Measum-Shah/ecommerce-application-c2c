@@ -1,5 +1,5 @@
 import { Link, Outlet } from "react-router";
-import { Cloth } from "~/components/fabric";
+import { Pattern } from "~/components/pattern";
 import { CartButton, ParcelsProvider } from "~/components/parcels";
 import { SearchBox } from "~/components/search-box";
 import { ThemeToggle } from "~/components/theme-toggle";
@@ -21,7 +21,7 @@ export default function StoreLayout() {
       </header>
       <main id="main"><Outlet /></main>
       <footer className="mt-24 bg-ink text-white">
-        <div className="h-10 overflow-hidden"><Cloth fabric="ajrakMadder" scale={0.5} /></div>
+        <div className="h-10 overflow-hidden"><Pattern finish="ajrakMadder" scale={0.5} /></div>
         <div className="wrap flex flex-wrap items-end justify-between gap-8 py-14">
           <div>
             <h2 className="title max-w-xl text-3xl md:text-4xl">Make clothes? Open a shop here.</h2>

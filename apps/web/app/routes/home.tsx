@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { Bolts } from "~/components/bolts";
-import { Cloth } from "~/components/fabric";
+import { Lanes } from "~/components/lanes";
+import { Pattern } from "~/components/pattern";
 import { HangingRail, ProductArt, ProductCaption } from "~/components/product-link";
 import { brand } from "~/lib/brand";
 import { products, sellers, type Category } from "~/lib/catalog";
@@ -23,7 +23,7 @@ export default function Home() {
       <div className="wrap">
         <h1 className="title mb-7 mt-3 max-w-[20ch] text-[clamp(2.1rem,5.2vw,4.6rem)] font-bold leading-[1.04] md:mt-6">{brand.tagline}</h1>
       </div>
-      <div className="md:wrap"><Bolts /></div>
+      <div className="md:wrap"><Lanes /></div>
       <OnTheRail />
       <OnTheShelf />
       <Shops />
@@ -86,7 +86,7 @@ function Shops() {
       <ul className="mt-8 border-t border-line">
         {sellers.map((s) => (
           <li key={s.id} className="group/shop grid items-center gap-x-8 gap-y-3 border-b border-line py-6 md:grid-cols-[9rem_1.2fr_1fr]">
-            <span className="h-14 w-24 overflow-hidden transition-[width] duration-300 md:h-20 md:group-hover/shop:w-36"><Cloth fabric={s.cloth} scale={0.7} /></span>
+            <span className="h-14 w-24 overflow-hidden transition-[width] duration-300 md:h-20 md:group-hover/shop:w-36"><Pattern finish={s.cloth} scale={0.7} /></span>
             <span>
               <span className="title block text-xl md:text-2xl">{s.name}</span>
               <span className="mt-1 block text-muted">{s.city}, since {s.since}. {s.craft}</span>

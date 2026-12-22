@@ -1,9 +1,9 @@
 import { useId, useState, type ReactNode } from "react";
 import { getProduct } from "~/lib/catalog";
-import { fabrics } from "~/lib/fabrics";
+import { finishes } from "~/lib/finishes";
 import { formatPrice } from "~/lib/money";
 import type { Task } from "~/lib/seller-day";
-import { Garment } from "./garment";
+import { ItemArt } from "./item-art";
 import { Button } from "./ui";
 
 const field = "w-full rounded-[3px] border border-muted bg-surface px-3 py-2.5";
@@ -29,7 +29,7 @@ export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: bo
     <li className={open ? "bg-surface" : ""}>
       <h3>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="flex w-full items-center gap-4 px-3 py-4 text-left hover:bg-surface md:px-5">
-          <Garment shape={product.shape} fabric={lead.colour} className="size-14 shrink-0" />
+          <ItemArt shape={product.shape} finish={lead.colour} className="size-14 shrink-0" />
           <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <span>
             <span className="block text-lg font-semibold leading-snug">{title}</span>
@@ -62,7 +62,7 @@ function Work({ task, onDone }: { task: Task; onDone: (result: string) => void }
                 <label className="flex min-h-11 cursor-pointer items-center gap-3">
                   <input type="checkbox" checked={picked.includes(i)} onChange={() => setPicked((p) => (p.includes(i) ? p.filter((n) => n !== i) : [...p, i]))} className="size-5 accent-[var(--action)]" />
                   <span className={picked.includes(i) ? "text-muted line-through" : ""}>
-                    {item.qty} × {getProduct(item.slug)!.name}, {fabrics[item.colour].name}, {item.size === "One size" ? "one size" : `size ${item.size}`}
+                    {item.qty} × {getProduct(item.slug)!.name}, {finishes[item.colour].name}, {item.size === "One size" ? "one size" : `size ${item.size}`}
                   </span>
                 </label>
               </li>

@@ -1,5 +1,5 @@
-import type { GarmentShape } from "~/components/garment";
-import type { FabricId } from "./fabrics";
+import type { ItemShape } from "~/components/item-art";
+import type { FinishId } from "./finishes";
 import { rupees } from "./money";
 
 /*
@@ -7,7 +7,7 @@ import { rupees } from "./money";
  * bottom of this file, so the API can replace the data without touching them.
  */
 
-export type Seller = { id: string; name: string; city: string; craft: string; since: number; cloth: FabricId; delivery: number };
+export type Seller = { id: string; name: string; city: string; craft: string; since: number; cloth: FinishId; delivery: number };
 
 export type Category = "Kurtas" | "Dresses" | "Shawls" | "Waistcoats" | "Trousers" | "Footwear" | "Bags";
 
@@ -15,8 +15,8 @@ export type Product = {
   slug: string;
   name: string;
   category: Category;
-  shape: GarmentShape;
-  colours: FabricId[];
+  shape: ItemShape;
+  colours: FinishId[];
   price: number;
   was?: number;
   sellerId: string;
@@ -42,35 +42,35 @@ export const products: Product[] = [
     slug: "indigo-ajrak-kurta", name: "Indigo ajrak kurta", category: "Kurtas", shape: "kurta",
     colours: ["ajrakIndigo", "ajrakMadder"], price: rupees(4850), was: rupees(5600), sellerId: "soomro", sizes: sizes(4, 9, 3, 12, 0),
     summary: "A straight kurta in hand-printed ajrak. Each length of cloth is printed and dyed several times, so no two match exactly.",
-    facts: [["Cloth", "100% cotton, medium weight"], ["Cut", "Straight, side slits, below the knee"], ["Wash", "Cold, on its own for the first three washes"]],
+    facts: [["Pattern", "100% cotton, medium weight"], ["Cut", "Straight, side slits, below the knee"], ["Wash", "Cold, on its own for the first three washes"]],
     terms: "kameez shirt qameez neela blue sindhi",
   },
   {
     slug: "madder-ajrak-shawl", name: "Madder ajrak shawl", category: "Shawls", shape: "shawl",
     colours: ["ajrakMadder", "ajrakIndigo"], price: rupees(6200), sellerId: "soomro", sizes: oneSize(7),
     summary: "A full-size ajrak shawl printed on both sides, finished with a knotted fringe.",
-    facts: [["Cloth", "Cotton and wool blend"], ["Size", "2.5 by 1.4 metres"], ["Wash", "Hand wash cold, dry in shade"]],
+    facts: [["Pattern", "Cotton and wool blend"], ["Size", "2.5 by 1.4 metres"], ["Wash", "Hand wash cold, dry in shade"]],
     terms: "chadar dupatta red lal sindhi winter",
   },
   {
     slug: "rose-phulkari-angrakha", name: "Rose phulkari angrakha", category: "Dresses", shape: "angrakha",
     colours: ["phulkariRose", "phulkariInk"], price: rupees(11500), sellerId: "gulnaz", sizes: sizes(2, 5, 6, 1, 3),
     summary: "A wrapped angrakha with a full skirt, tied at the waist. The embroidery covers the whole cloth.",
-    facts: [["Cloth", "Cotton with silk thread"], ["Cut", "Wrap front, flared, calf length"], ["Wash", "Dry clean"]],
+    facts: [["Pattern", "Cotton with silk thread"], ["Cut", "Wrap front, flared, calf length"], ["Wash", "Dry clean"]],
     terms: "frock dress shaadi wedding gulabi pink",
   },
   {
     slug: "green-khes-waistcoat", name: "Green khes waistcoat", category: "Waistcoats", shape: "waistcoat",
     colours: ["khesLeaf", "khesInk"], price: rupees(5400), sellerId: "khesghar", sizes: sizes(0, 4, 8, 6, 2),
     summary: "A lined waistcoat cut from double-woven khes. Warm enough for Lahore in January.",
-    facts: [["Cloth", "Handwoven cotton, cotton lining"], ["Cut", "Regular, four buttons"], ["Wash", "Dry clean"]],
+    facts: [["Pattern", "Handwoven cotton, cotton lining"], ["Cut", "Regular, four buttons"], ["Wash", "Dry clean"]],
     terms: "waskat vest hara winter",
   },
   {
     slug: "marigold-susi-shalwar", name: "Marigold susi shalwar", category: "Trousers", shape: "shalwar",
     colours: ["susiMarigold", "susiSky"], price: rupees(2650), sellerId: "khesghar", sizes: sizes(6, 11, 14, 9, 5),
     summary: "A roomy shalwar in striped susi, the cloth Multan has woven for trousers for generations.",
-    facts: [["Cloth", "100% cotton, light"], ["Cut", "Full leg, narrow cuff"], ["Wash", "Machine wash cold"]],
+    facts: [["Pattern", "100% cotton, light"], ["Cut", "Full leg, narrow cuff"], ["Wash", "Machine wash cold"]],
     terms: "trouser pajama peela yellow summer",
   },
   {
@@ -85,21 +85,21 @@ export const products: Product[] = [
     slug: "white-buti-kurta", name: "White buti kurta", category: "Kurtas", shape: "kurta",
     colours: ["butiWhite", "butiTeal"], price: rupees(3200), sellerId: "gulnaz", sizes: sizes(5, 7, 10, 10, 4),
     summary: "A light summer kurta scattered with small printed buti and a contrast placket.",
-    facts: [["Cloth", "Cotton lawn"], ["Cut", "Straight, side slits"], ["Wash", "Machine wash cold"]],
+    facts: [["Pattern", "Cotton lawn"], ["Cut", "Straight, side slits"], ["Wash", "Machine wash cold"]],
     terms: "kameez shirt qameez safed eid summer",
   },
   {
     slug: "ink-phulkari-tote", name: "Ink phulkari tote", category: "Bags", shape: "tote",
     colours: ["phulkariInk", "phulkariRose"], price: rupees(2400), sellerId: "gulnaz", sizes: oneSize(15),
     summary: "An embroidered tote with long handles and one inside pocket. It fits a 14-inch laptop.",
-    facts: [["Cloth", "Canvas with cotton thread"], ["Size", "38 by 40 cm"], ["Care", "Spot clean"]],
+    facts: [["Pattern", "Canvas with cotton thread"], ["Size", "38 by 40 cm"], ["Care", "Spot clean"]],
     terms: "bag thaila purse black",
   },
   {
     slug: "sky-susi-kurta", name: "Sky susi kurta", category: "Kurtas", shape: "kurta",
     colours: ["susiSky", "susiMarigold"], price: rupees(2950), sellerId: "khesghar", sizes: sizes(3, 6, 8, 2, 7),
     summary: "Striped susi cut lengthwise, so the lines run from shoulder to hem.",
-    facts: [["Cloth", "100% cotton, light"], ["Cut", "Straight, side slits"], ["Wash", "Machine wash cold"]],
+    facts: [["Pattern", "100% cotton, light"], ["Cut", "Straight, side slits"], ["Wash", "Machine wash cold"]],
     terms: "kameez shirt qameez blue neela summer",
   },
   {
@@ -114,14 +114,14 @@ export const products: Product[] = [
     slug: "ink-khes-shawl", name: "Ink khes shawl", category: "Shawls", shape: "shawl",
     colours: ["khesInk", "khesLeaf"], price: rupees(4300), sellerId: "khesghar", sizes: oneSize(9),
     summary: "A heavy checked khes that works as a shawl outside and a throw at home.",
-    facts: [["Cloth", "Double-woven cotton"], ["Size", "2.2 by 1.5 metres"], ["Wash", "Hand wash cold"]],
+    facts: [["Pattern", "Double-woven cotton"], ["Size", "2.2 by 1.5 metres"], ["Wash", "Hand wash cold"]],
     terms: "chadar blanket winter neela",
   },
   {
     slug: "teal-buti-angrakha", name: "Teal buti angrakha", category: "Dresses", shape: "angrakha",
     colours: ["butiTeal", "butiWhite"], price: rupees(6900), sellerId: "gulnaz", sizes: sizes(3, 4, 0, 5, 2),
     summary: "An everyday angrakha in soft lawn, with a full skirt and marigold edging.",
-    facts: [["Cloth", "Cotton lawn"], ["Cut", "Wrap front, flared, calf length"], ["Wash", "Machine wash cold"]],
+    facts: [["Pattern", "Cotton lawn"], ["Cut", "Wrap front, flared, calf length"], ["Wash", "Machine wash cold"]],
     terms: "frock dress green eid",
   },
 ];

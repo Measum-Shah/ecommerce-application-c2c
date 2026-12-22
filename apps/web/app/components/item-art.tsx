@@ -1,14 +1,14 @@
 import { useId } from "react";
-import { fabrics, type FabricId } from "~/lib/fabrics";
-import { FabricPattern } from "./fabric";
+import { finishes, type FinishId } from "~/lib/finishes";
+import { PatternFill } from "./pattern";
 
-export type GarmentShape = "kurta" | "angrakha" | "shawl" | "waistcoat" | "shalwar" | "khussa" | "tote";
-export type GarmentView = "front" | "back" | "detail";
+export type ItemShape = "kurta" | "angrakha" | "shawl" | "waistcoat" | "shalwar" | "khussa" | "tote";
+export type ItemView = "front" | "back" | "detail";
 
 type Props = {
-  shape: GarmentShape;
-  fabric: FabricId;
-  view?: GarmentView;
+  shape: ItemShape;
+  finish: FinishId;
+  view?: ItemView;
   hanging?: boolean;
   /** Empty when the name is already written next to the picture. */
   label?: string;
@@ -19,9 +19,9 @@ type Props = {
  * Illustrated stand-in for a product photo. Sellers' own photos replace it
  * once uploads exist, so nothing else should depend on these shapes.
  */
-export function Garment({ shape, fabric, view = "front", hanging = false, label = "", className = "" }: Props) {
+export function ItemArt({ shape, finish, view = "front", hanging = false, label = "", className = "" }: Props) {
   const id = useId();
-  const cloth = fabrics[fabric];
+  const cloth = finishes[finish];
   const fill = `url(#${id}c)`;
   const box = view === "detail" ? "120 150 160 208" : hanging ? "20 -2 360 502" : "20 20 360 480";
   return (
@@ -33,7 +33,7 @@ export function Garment({ shape, fabric, view = "front", hanging = false, label 
       aria-hidden={label ? undefined : true}
     >
       <defs>
-        <FabricPattern id={`${id}c`} fabric={cloth} scale={0.62} />
+        <PatternFill id={`${id}c`} finish={cloth} scale={0.62} />
         <linearGradient id={`${id}s`} x1="0" x2="1">
           <stop offset="0" stopColor="#0c0c2a" stopOpacity=".34" />
           <stop offset=".22" stopColor="#0c0c2a" stopOpacity="0" />
@@ -49,7 +49,7 @@ export function Garment({ shape, fabric, view = "front", hanging = false, label 
 }
 
 /** Clothes get a hanger, bags a hook, and shoes a pair of cords. */
-function Hanger({ shape }: { shape: GarmentShape }) {
+function Hanger({ shape }: { shape: ItemShape }) {
   const d =
     shape === "khussa"
       ? "M200 -61L118 158M200 -61L186 104"
@@ -67,7 +67,7 @@ function Hanger({ shape }: { shape: GarmentShape }) {
   );
 }
 
-type Parts = { shape: GarmentShape; fill: string; shade: string; trim: string; dark: string; back: boolean };
+type Parts = { shape: ItemShape; fill: string; shade: string; trim: string; dark: string; back: boolean };
 
 function Shape({ shape, fill, shade, trim, dark, back }: Parts) {
   /** Paints one piece of cloth, then its shading. */

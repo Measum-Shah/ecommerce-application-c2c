@@ -1,4 +1,4 @@
-import type { FabricId } from "./fabrics";
+import type { FinishId } from "./finishes";
 import { rupees } from "./money";
 
 /* Sample day for one shop. The orders and ledger API replaces this in phases 4 and 5. */
@@ -6,10 +6,10 @@ import { rupees } from "./money";
 type Common = { id: string; due: string; late?: boolean };
 export type Task = Common &
   (
-    | { kind: "pack"; order: string; city: string; pay: "Cash on delivery" | "Paid online"; items: { slug: string; colour: FabricId; size: string; qty: number }[] }
-    | { kind: "return"; order: string; slug: string; colour: FabricId; reason: string; refund: number }
-    | { kind: "question"; slug: string; colour: FabricId; text: string }
-    | { kind: "stock"; slug: string; colour: FabricId; size: string; left: number; soldPerWeek: number }
+    | { kind: "pack"; order: string; city: string; pay: "Cash on delivery" | "Paid online"; items: { slug: string; colour: FinishId; size: string; qty: number }[] }
+    | { kind: "return"; order: string; slug: string; colour: FinishId; reason: string; refund: number }
+    | { kind: "question"; slug: string; colour: FinishId; text: string }
+    | { kind: "stock"; slug: string; colour: FinishId; size: string; left: number; soldPerWeek: number }
   );
 
 /** Already in the order a seller should deal with them. */

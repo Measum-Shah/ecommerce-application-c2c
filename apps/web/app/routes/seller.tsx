@@ -1,7 +1,7 @@
 import { BookOpenText, ChartNoAxesColumn, House, Layers, Package, Shirt, Store } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
-import { Cloth } from "~/components/fabric";
+import { Pattern } from "~/components/pattern";
 import { SalesChart } from "~/components/sales-chart";
 import { TaskRow } from "~/components/task-row";
 import { ThemeToggle } from "~/components/theme-toggle";
@@ -39,7 +39,7 @@ export default function SellerToday() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="flex flex-col bg-ink text-white lg:sticky lg:top-0 lg:h-screen">
-        <div className="hidden h-24 overflow-hidden lg:block"><Cloth fabric={seller.cloth} scale={0.8} /></div>
+        <div className="hidden h-24 overflow-hidden lg:block"><Pattern finish={seller.cloth} scale={0.8} /></div>
         <div className="flex items-center gap-3 px-5 py-4 lg:block lg:pt-6">
           <p className="title text-lg leading-snug">{seller.name}</p>
           <p className="hidden text-[0.95rem] text-[#c9cce6] lg:mt-1 lg:block">{seller.city}</p>
@@ -101,7 +101,7 @@ export default function SellerToday() {
             </section>
 
             <section aria-labelledby="statement" className="bg-surface">
-              <div className="h-4 overflow-hidden"><Cloth fabric={seller.cloth} scale={0.4} /></div>
+              <div className="h-4 overflow-hidden"><Pattern finish={seller.cloth} scale={0.4} /></div>
               <div className="p-5 md:p-7">
                 <h2 id="statement" className="title text-xl">What you're owed</h2>
                 <dl className="mt-5 space-y-2.5">

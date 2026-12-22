@@ -1,15 +1,15 @@
 import { Star } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { data } from "react-router";
-import { Cloth } from "~/components/fabric";
-import { Garment } from "~/components/garment";
+import { Pattern } from "~/components/pattern";
+import { ItemArt } from "~/components/item-art";
 import { useOpenParcels } from "~/components/parcels";
 import { HangingRail } from "~/components/product-link";
 import { Button, Price } from "~/components/ui";
 import { brand } from "~/lib/brand";
 import { getProduct, getSeller, similarTo } from "~/lib/catalog";
 import { cities, deliveryDays } from "~/lib/delivery";
-import { fabrics } from "~/lib/fabrics";
+import { finishes } from "~/lib/finishes";
 import { sampleFit, sampleReviews } from "~/lib/reviews";
 import { addToCart, rememberViewed, useCart } from "~/lib/store";
 import type { Route } from "./+types/product";
@@ -56,20 +56,20 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
     openParcels();
   };
   const wide = product.shape === "khussa";
-  const backdrop = { background: `color-mix(in oklab, ${fabrics[colour].ground} 16%, #edf0f7)` };
+  const backdrop = { background: `color-mix(in oklab, ${finishes[colour].ground} 16%, #edf0f7)` };
 
   return (
     <>
       <div className="wrap grid gap-x-14 gap-y-8 pt-2 lg:grid-cols-[1.35fr_1fr]">
         <div className="grid grid-cols-5 content-start gap-3">
           <div className="col-span-5 grid h-[min(54vh,26rem)] place-items-center p-6 md:h-[min(76vh,46rem)]" style={{ ...backdrop, viewTransitionName: "product-art" }}>
-            <Garment shape={product.shape} fabric={colour} label={`${product.name} in ${fabrics[colour].name}, front`} className="h-full max-h-[42rem] w-full" />
+            <ItemArt shape={product.shape} finish={colour} label={`${product.name} in ${finishes[colour].name}, front`} className="h-full max-h-[42rem] w-full" />
           </div>
           <div className="col-span-3 h-72 overflow-hidden md:h-[26rem]">
-            <Garment shape={product.shape} fabric={colour} view="detail" label="Close-up of the cloth and stitching" className="size-full scale-[1.7]" />
+            <ItemArt shape={product.shape} finish={colour} view="detail" label="Close-up of the cloth and stitching" className="size-full scale-[1.7]" />
           </div>
           <div className={`col-span-2 grid h-60 place-items-center p-4 md:h-80 ${wide ? "overflow-hidden" : ""}`} style={wide ? undefined : backdrop}>
-            {wide ? <Cloth fabric={colour} scale={2} /> : <Garment shape={product.shape} fabric={colour} view="back" label="Back" className="size-full" />}
+            {wide ? <Pattern finish={colour} scale={2} /> : <ItemArt shape={product.shape} finish={colour} view="back" label="Back" className="size-full" />}
           </div>
         </div>
 
@@ -80,13 +80,13 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
           <p className="mt-5 max-w-[60ch]">{product.summary}</p>
 
           <fieldset className="mt-7">
-            <legend className="font-semibold">Cloth: <span className="font-normal">{fabrics[colour].name}</span></legend>
+            <legend className="font-semibold">Pattern: <span className="font-normal">{finishes[colour].name}</span></legend>
             <div className="mt-3 flex gap-3">
               {product.colours.map((c) => (
                 <label key={c} className="relative block h-16 w-24 cursor-pointer overflow-hidden border-2 border-transparent has-checked:border-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
                   <input type="radio" name="colour" checked={c === colour} onChange={() => setColour(c)} className="sr-only" />
-                  <span className="sr-only">{fabrics[c].name}</span>
-                  <Cloth fabric={c} scale={0.7} />
+                  <span className="sr-only">{finishes[c].name}</span>
+                  <Pattern finish={c} scale={0.7} />
                 </label>
               ))}
             </div>

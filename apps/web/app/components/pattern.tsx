@@ -1,15 +1,15 @@
 import { useId } from "react";
-import { fabrics, type Fabric, type FabricId } from "~/lib/fabrics";
+import { finishes, type Finish, type FinishId } from "~/lib/finishes";
 
 /** Repeating textile pattern. Every motif is drawn for this project. */
-export function FabricPattern({ id, fabric, scale = 1 }: { id: string; fabric: Fabric; scale?: number }) {
-  const { weave, ground: g, motif: m, accent: a } = fabric;
-  const size = { ajrak: 80, khes: 32, susi: 36, phulkari: 48, buti: 44, plain: 12 }[weave];
+export function PatternFill({ id, finish, scale = 1 }: { id: string; finish: Finish; scale?: number }) {
+  const { print, ground: g, motif: m, accent: a } = finish;
+  const size = { ajrak: 80, khes: 32, susi: 36, phulkari: 48, buti: 44, plain: 12 }[print];
   return (
     <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
       <rect width={size} height={size} fill={g} />
-      {weave === "ajrak" && <Ajrak m={m} a={a} g={g} />}
-      {weave === "khes" && (
+      {print === "ajrak" && <Ajrak m={m} a={a} g={g} />}
+      {print === "khes" && (
         <g fill={m}>
           <path d="M0 0h16v16H0z" opacity=".34" />
           <path d="M16 16h16v16H16z" opacity=".34" />
@@ -17,14 +17,14 @@ export function FabricPattern({ id, fabric, scale = 1 }: { id: string; fabric: F
           <path d="M0 23h32v1.5H0zM23 0h1.5v32H23z" fill={a} />
         </g>
       )}
-      {weave === "susi" && (
+      {print === "susi" && (
         <g>
           <path d="M0 0h9v36H0z" fill={m} />
           <path d="M13 0h2v36h-2zM18 0h2v36h-2z" fill={a} />
           <path d="M26 0h3v36h-3z" fill={m} />
         </g>
       )}
-      {weave === "phulkari" && (
+      {print === "phulkari" && (
         <g>
           <path d="M24 2l22 22-22 22L2 24z" fill={m} />
           <path d="M24 10l14 14-14 14-14-14z" fill={g} />
@@ -32,7 +32,7 @@ export function FabricPattern({ id, fabric, scale = 1 }: { id: string; fabric: F
           <path d="M0 0l7 0-7 7zM48 0v7l-7-7zM0 48v-7l7 7zM48 48h-7l7-7z" fill={a} />
         </g>
       )}
-      {weave === "buti" && (
+      {print === "buti" && (
         <g>
           <path d="M11 5c5 4 5 10 0 14-5-4-5-10 0-14z" fill={m} />
           <circle cx="11" cy="23" r="1.8" fill={a} />
@@ -40,7 +40,7 @@ export function FabricPattern({ id, fabric, scale = 1 }: { id: string; fabric: F
           <circle cx="33" cy="1.6" r="1.8" fill={a} />
         </g>
       )}
-      {weave === "plain" && <path d="M0 6h12M6 0v12" stroke={m} strokeWidth=".7" opacity=".5" />}
+      {print === "plain" && <path d="M0 6h12M6 0v12" stroke={m} strokeWidth=".7" opacity=".5" />}
     </pattern>
   );
 }
@@ -81,12 +81,12 @@ function Ajrak({ m, a, g }: { m: string; a: string; g: string }) {
 }
 
 /** A flat piece of cloth that fills its parent. */
-export function Cloth({ fabric, scale = 1, className = "" }: { fabric: FabricId; scale?: number; className?: string }) {
+export function Pattern({ finish, scale = 1, className = "" }: { finish: FinishId; scale?: number; className?: string }) {
   const id = useId();
   return (
     <svg aria-hidden="true" className={`block h-full w-full ${className}`}>
       <defs>
-        <FabricPattern id={id} fabric={fabrics[fabric]} scale={scale} />
+        <PatternFill id={id} finish={finishes[finish]} scale={scale} />
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>

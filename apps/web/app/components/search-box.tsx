@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { searchProducts } from "~/lib/catalog";
-import { Garment } from "./garment";
+import { ItemArt } from "./item-art";
 import { Price } from "./ui";
 
 export function SearchBox({ className = "" }: { className?: string }) {
@@ -57,7 +57,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
               {results.map((p) => (
                 <li key={p.slug}>
                   <Link to={`/p/${p.slug}`} onClick={close} className="flex items-center gap-4 rounded-[3px] px-2 py-1.5 hover:bg-page">
-                    <Garment shape={p.shape} fabric={p.colours[0]!} className="size-12 shrink-0" />
+                    <ItemArt shape={p.shape} finish={p.colours[0]!} className="size-12 shrink-0" />
                     <span className="flex-1 font-medium">{p.name}</span>
                     <Price paisa={p.price} className="text-sm" />
                   </Link>

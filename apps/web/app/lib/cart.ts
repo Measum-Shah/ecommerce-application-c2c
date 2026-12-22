@@ -1,7 +1,7 @@
 import { getProduct, getSeller, type Product, type Seller } from "./catalog";
-import type { FabricId } from "./fabrics";
+import type { FinishId } from "./finishes";
 
-export type CartItem = { slug: string; colour: FabricId; size: string; qty: number };
+export type CartItem = { slug: string; colour: FinishId; size: string; qty: number };
 export type CartLine = CartItem & { product: Product; stock: number };
 export type Parcel = { seller: Seller; lines: CartLine[]; subtotal: number };
 

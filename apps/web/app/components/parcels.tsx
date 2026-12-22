@@ -3,10 +3,10 @@ import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { toParcels, totals, type CartLine } from "~/lib/cart";
-import { fabrics } from "~/lib/fabrics";
+import { finishes } from "~/lib/finishes";
 import { changeQuantity, useCart } from "~/lib/store";
-import { Cloth } from "./fabric";
-import { Garment } from "./garment";
+import { Pattern } from "./pattern";
+import { ItemArt } from "./item-art";
 import { Button, Price } from "./ui";
 
 const OpenParcels = createContext<() => void>(() => {});
@@ -47,7 +47,7 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
                   )}
                   {parcels.map(({ seller, lines }) => (
                     <section key={seller.id} aria-label={`Parcel from ${seller.name}`} className="bg-surface">
-                      <div className="h-5 overflow-hidden"><Cloth fabric={seller.cloth} scale={0.5} /></div>
+                      <div className="h-5 overflow-hidden"><Pattern finish={seller.cloth} scale={0.5} /></div>
                       <h3 className="px-4 pt-4 font-semibold">
                         {seller.name} <span className="font-normal text-muted">from {seller.city}</span>
                       </h3>
@@ -83,10 +83,10 @@ function Line({ line, onOpen }: { line: CartLine; onOpen: () => void }) {
   const step = "grid size-10 place-items-center hover:bg-page disabled:opacity-35";
   return (
     <li className="flex gap-4 py-4">
-      <Garment shape={product.shape} fabric={line.colour} className="h-24 w-20 shrink-0" />
+      <ItemArt shape={product.shape} finish={line.colour} className="h-24 w-20 shrink-0" />
       <div className="min-w-0 flex-1">
         <Link to={`/p/${product.slug}`} onClick={onOpen} className="font-semibold underline-offset-4 hover:underline">{product.name}</Link>
-        <p className="text-[0.95rem] text-muted">{fabrics[line.colour].name}, {line.size === "One size" ? "one size" : `size ${line.size}`}</p>
+        <p className="text-[0.95rem] text-muted">{finishes[line.colour].name}, {line.size === "One size" ? "one size" : `size ${line.size}`}</p>
         <div className="mt-2 flex items-center justify-between gap-3">
           <div className="flex items-center border border-line">
             <button type="button" className={step} onClick={() => changeQuantity(line, qty - 1)} aria-label={qty === 1 ? `Remove ${product.name}` : `One fewer ${product.name}`}>
