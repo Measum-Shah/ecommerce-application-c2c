@@ -1,5 +1,10 @@
+import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+
+// Optional settings file. Values already in the environment win, and tests ignore it.
+const file = path.resolve(import.meta.dirname, "../../../.env");
+if (process.env.NODE_ENV !== "test" && fs.existsSync(file)) process.loadEnvFile(file);
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
