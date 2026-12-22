@@ -8,6 +8,8 @@ const schema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["member", "admin"], default: "member", required: true },
     emailVerifiedAt: Date,
+    /** Two-step login. `lastUsed` stops a code from working twice. */
+    twoStep: { type: new Schema({ on: Boolean, secret: String, lastUsed: { type: Number, default: 0 } }, { _id: false }), select: false },
     /** The last delivery address used, to fill in next time. */
     address: addressSchema,
   },

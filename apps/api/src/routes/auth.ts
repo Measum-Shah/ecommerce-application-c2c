@@ -1,12 +1,16 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
+import QRCode from "qrcode";
 import { z } from "zod";
 import { config } from "../config.ts";
 import { ApiError } from "../lib/errors.ts";
 import { sendMail } from "../lib/mail.ts";
+import { checkCode, newSecret } from "../lib/two-step.ts";
 import { checkPassword, fingerprint, hashPassword, newToken } from "../lib/secrets.ts";
-import { endSession, needUser, sessionToken, startSession } from "../middleware/auth.ts";
+import { byAddress, wait } from "../middleware/limits.ts";
+import { endSession, needAdmin, needUser, sessionToken, startSession } from "../middleware/auth.ts";
+import { Audit } from "../models/audit.ts";
 import { EmailLink, Session } from "../models/session.ts";
 import { Product, showPhoto } from "../models/product.ts";
 import { Activity } from "../models/talk.ts";
@@ -19,14 +23,12 @@ const email = z.string("Enter your email address.").trim().toLowerCase().max(254
 const password = z.string("Choose a password.").min(10, "Use at least 10 characters.").max(200, "Use at most 200 characters.");
 const name = z.string("Enter your name.").trim().min(1, "Enter your name.").max(80, "Use at most 80 characters.");
 
-const wait = (message: string) => ({ error: { code: "slow_down", message } });
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
-const byAddress = (limit: number, message: string) => rateLimit({ windowMs: 60 * 60 * 1000, limit, standardHeaders: "draft-8", legacyHeaders: false, message: wait(message), skip: () => config.NODE_ENV === "test" });
 
 /** Counts wrong passwords for each email address, wherever they come from. */
 const loginLimit = rateLimit({
   windowMs: FIFTEEN_MINUTES, limit: config.LOGIN_ATTEMPTS, skipSuccessfulRequests: true, standardHeaders: "draft-8", legacyHeaders: false,
-  keyGenerator: (req) => `login:${String(req.body?.email ?? "").trim().toLowerCase()}`,
+  keyGenerator: (req) => `login:${req.user?.id ?? String(req.body?.email ?? "").trim().toLowerCase()}`,
   message: wait("Too many wrong passwords. Wait 15 minutes, or reset your password."),
 });
 
@@ -63,12 +65,46 @@ auth.post("/join", byAddress(20, "Too many new accounts from here. Try again in 
 });
 
 auth.post("/login", loginLimit, async (req, res) => {
-  const input = z.object({ email, password: z.string("Enter your password.").min(1, "Enter your password.").max(200) }).parse(req.body);
-  const user = await User.findOne({ email: input.email }).select("+passwordHash");
+  const input = z.object({ email, password: z.string("Enter your password.").min(1, "Enter your password.").max(200), code: z.string().max(10).optional() }).parse(req.body);
+  const user = await User.findOne({ email: input.email }).select("+passwordHash +twoStep");
   const correct = await checkPassword(input.password, user?.passwordHash);
   if (!user || !correct) throw new ApiError(401, "wrong", "That email and password don't match.");
+  if (user.twoStep?.on) {
+    if (!input.code) throw new ApiError(401, "code_needed", "Enter the six-digit code from your authenticator app.");
+    const step = checkCode(user.twoStep.secret!, input.code, user.twoStep.lastUsed ?? 0);
+    // The condition stops two people from using one code at the same moment.
+    const used = step && (await User.updateOne({ _id: user._id, "twoStep.lastUsed": user.twoStep.lastUsed ?? 0 }, { $set: { "twoStep.lastUsed": step } })).modifiedCount;
+    if (!used) throw new ApiError(401, "code_wrong", "That code didn't work. Wait for the next one and try again.");
+  }
   await startSession(res, user);
   res.json({ user: showUser(user) });
+});
+
+/* Two-step login, for admins. */
+const withTwoStep = async (id: unknown) => (await User.findById(id).select("+twoStep"))!;
+
+auth.get("/two-step", needAdmin, async (req, res) => {
+  const user = await withTwoStep(req.user!._id);
+  if (user.twoStep?.on) return void res.json({ on: true });
+  if (!user.twoStep?.secret) {
+    user.twoStep = { on: false, secret: newSecret(), lastUsed: 0 };
+    await user.save();
+  }
+  const secret = user.twoStep!.secret!;
+  res.set("cache-control", "no-store").json({ on: false, secret, qr: await QRCode.toDataURL(`otpauth://totp/Allkind:${encodeURIComponent(user.email)}?secret=${secret}&issuer=Allkind`, { margin: 1, width: 400 }) });
+});
+
+auth.post("/two-step/:to", needAdmin, loginLimit, async (req, res) => {
+  const turnOn = z.enum(["on", "off"]).parse(req.params.to) === "on";
+  const { code } = z.object({ code: z.string("Enter the code.").trim().min(6, "Enter the six digits.").max(10) }).parse(req.body);
+  const user = await withTwoStep(req.user!._id);
+  if (!user.twoStep?.secret || user.twoStep.on === turnOn) throw new ApiError(409, "moved_on", "That has already been changed. Reload the page.");
+  const step = checkCode(user.twoStep.secret, code, user.twoStep.lastUsed ?? 0);
+  if (!step) throw new ApiError(422, "invalid", "Check the marked fields.", { code: "That code didn't work. Wait for the next one and try again." });
+  user.twoStep = turnOn ? { on: true, secret: user.twoStep.secret, lastUsed: step } : undefined;
+  await user.save();
+  await Audit.create({ actorId: user._id, action: `twostep.${turnOn ? "on" : "off"}`, target: user.email });
+  res.json({ ok: true });
 });
 
 auth.post("/logout", async (req, res) => {
