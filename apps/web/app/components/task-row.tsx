@@ -28,7 +28,7 @@ export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: bo
     <li>
       <h2>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="group flex w-full items-center gap-4 py-4 text-left">
-          <span className="grid size-16 shrink-0 place-items-center md:size-20">{small && <img src={small} alt="" className="max-h-full w-auto object-contain" />}</span>
+          <span className="block size-16 shrink-0 md:size-20">{small && <img src={small} alt="" className="size-full object-contain" />}</span>
           <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
             <span className="min-w-0">
               <span className={`tight row-name block text-[clamp(1.8rem,3vw,3rem)] group-hover:[font-stretch:84%] ${open ? "!font-extrabold ![font-stretch:112%]" : ""}`}>{title}</span>

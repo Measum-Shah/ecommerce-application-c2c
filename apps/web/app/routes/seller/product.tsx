@@ -121,7 +121,7 @@ function Edit({ shop, product: p }: Route.ComponentProps["loaderData"]) {
           <ul className="mt-4 flex flex-wrap gap-4">
             {photos.map((shot, i) => (
               <li key={shot.file || shot.src} className="w-28 text-sm">
-                <span className="grid h-24 place-items-center rounded-xl bg-quiet p-1"><img src={shot.small} alt={`Picture ${i + 1}`} className="max-h-full w-auto object-contain" /></span>
+                <span className="block h-24 rounded-xl bg-quiet p-1"><img src={shot.small} alt={`Picture ${i + 1}`} className="size-full object-contain" /></span>
                 <span className="flex flex-col items-start font-semibold">
                   {shot.file && <button type="button" onClick={() => void cut(shot)} disabled={Boolean(working)} className="min-h-8 underline underline-offset-2 disabled:opacity-40">{shot.cut ? "Bring back background" : "Remove background"}</button>}
                   {i > 0 && <button type="button" onClick={() => setPhotos((all) => [shot, ...all.filter((x) => x !== shot)])} className="min-h-8 underline underline-offset-2">Make it first</button>}

@@ -24,7 +24,7 @@ export default function Join() {
   const [search] = useSearchParams();
   const next = search.get("next") ?? "";
   return (
-    <Room colour="#f7b3d2" thing="suitcase" title="Come on in">
+    <Room colour="#f5a9bf" thing="suitcase" title="Come on in">
       <Form method="post" className="space-y-7">
         <FormNote result={result} />
         <input type="hidden" name="next" value={next} />

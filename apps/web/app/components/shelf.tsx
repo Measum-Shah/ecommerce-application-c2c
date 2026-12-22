@@ -6,7 +6,7 @@ import { Price } from "./ui";
 /** Things standing on shelves. Each takes the room its own shape needs, so rows never line up into a grid. */
 export function Shelf({ products, className = "" }: { products: Product[]; className?: string }) {
   return (
-    <ul className={`flex flex-wrap items-end gap-x-[2.6vw] gap-y-14 after:grow-[99] ${className}`}>
+    <ul className={`flex flex-wrap items-start gap-x-[2.6vw] gap-y-14 after:grow-[99] ${className}`}>
       {products.map((p) => <Standing key={p.id} product={p} />)}
     </ul>
   );
@@ -20,7 +20,7 @@ function Standing({ product: p }: { product: Product }) {
   return (
     <li className="min-w-0" style={{ flex: `${shape} 1 calc(${shape} * clamp(8rem, 15vw, 15rem))`, maxWidth: `calc(${shape} * clamp(13rem, 24vw, 23rem))` }}>
       <Link to={`/p/${p.slug}`} viewTransition className="group block">
-        <span className="flex h-[clamp(9rem,17vw,17rem)] items-end justify-center border-b-4 border-text px-1" style={transition}>
+        <span className="flex h-[clamp(9rem,17vw,17rem)] items-end justify-center glow border-b-4 border-text px-1" style={transition}>
           {photo && <Thing photo={photo} sizes="24vw" className={`max-h-full w-auto max-w-full origin-bottom object-contain transition-transform duration-300 group-hover:scale-[1.04] ${out ? "opacity-40" : ""}`} />}
         </span>
         <span className="mt-3 block font-semibold leading-tight group-hover:underline">{p.name}</span>

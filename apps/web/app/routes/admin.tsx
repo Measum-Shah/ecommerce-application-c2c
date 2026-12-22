@@ -99,7 +99,7 @@ export default function Admin({ loaderData: { status, waiting, view } }: Route.C
         {view.section === "products" && <Queue empty="No listings need checking." items={view.products} render={(p) => (
           <Decide id={p.id} title={p.title} picture={p.photo?.small} buttons={[["product:approve", "Approve"], ["product:reject", "Send back"]]} fields={<Reason label="If you send it back, say why" id={p.id} />}>
             <p className="max-w-[60ch] text-lg">{p.summary}{p.wear && ` Wear: ${p.wear}`}</p><p className="mt-1 text-muted">{p.shop}, <Price paisa={p.price} /></p>
-            {p.flag && <p className="mt-4 rounded-2xl bg-[#ffd21f] px-5 py-3 text-ink"><strong className="font-semibold">Read closely.</strong> Matched {p.flag}</p>}
+            {p.flag && <p className="mt-4 rounded-2xl bg-marigold px-5 py-3 text-ink"><strong className="font-semibold">Read closely.</strong> Matched {p.flag}</p>}
           </Decide>)} />}
         {view.section === "disputes" && <Queue empty="No disputes. Buyers and sellers are getting along." items={view.disputes} render={(d) => (
           <Decide id={d.id} title={d.title} picture={d.small} buttons={[["dispute:buyer", "Refund the buyer"], ["dispute:seller", "Side with the seller"]]} fields={<Reason name="ruling" label="Your decision, in words both sides will read" id={d.id} />}>
@@ -207,14 +207,14 @@ function Case({ shop }: { shop: Listed }) {
       <h2 className="tight break-words text-[clamp(2.4rem,5vw,4.6rem)]">{shop.name}</h2>
       <p className="mt-3 max-w-[60ch] text-xl">{shop.about}</p>
       <p className="mt-2 text-muted">{shop.city}. {shop.owner ? `${shop.owner.name}, ${shop.owner.email}` : "Owner deleted"}. Since {when(shop.createdAt)}</p>
-      {shop.flag && <p className="mt-4 rounded-2xl bg-[#ffd21f] px-5 py-3 text-ink"><strong className="font-semibold">Read closely.</strong> Matched {shop.flag}</p>}
+      {shop.flag && <p className="mt-4 rounded-2xl bg-marigold px-5 py-3 text-ink"><strong className="font-semibold">Read closely.</strong> Matched {shop.flag}</p>}
       {shop.reason && <p className="mt-3"><strong className="font-semibold">Reason given.</strong> {shop.reason}</p>}
       <Form method="post" className="mt-5 max-w-2xl space-y-4" aria-label={`Decide about ${shop.name}`}>
         <FormNote result={mine} />
         <input type="hidden" name="id" value={shop.id} />
         {needsReason && (
           <label className="block font-semibold">{shop.status === "pending" ? "If you send it back, say why" : "If you suspend it, say why"}
-            <input name="reason" maxLength={300} defaultValue={mine?.values?.reason} aria-invalid={mine?.error?.fields?.reason ? true : undefined} aria-describedby={mine ? `r-${shop.id}` : undefined} className="mt-1 block w-full border-b-[3px] border-current bg-transparent py-1.5 text-xl font-normal outline-none focus-visible:border-[#2b50ff] focus-visible:shadow-none focus-visible:outline-none" />
+            <input name="reason" maxLength={300} defaultValue={mine?.values?.reason} aria-invalid={mine?.error?.fields?.reason ? true : undefined} aria-describedby={mine ? `r-${shop.id}` : undefined} className="mt-1 block w-full border-b-[3px] border-current bg-transparent py-1.5 text-xl font-normal outline-none focus-visible:border-accent focus-visible:shadow-none focus-visible:outline-none" />
             {mine?.error?.fields?.reason && <span id={`r-${shop.id}`} className="mt-1 block">{mine.error.fields.reason}</span>}
           </label>
         )}

@@ -89,13 +89,13 @@ export function Flight({ products }: { products: Product[] }) {
   return (
     <section ref={track} aria-label="Fly through everything" className="relative motion-reduce:!h-svh" style={{ height: `${(journey * PACE + 1) * 100}svh` }}>
       <div ref={stage} className="sticky top-0 h-svh overflow-hidden text-ink" style={{ backgroundColor: backdropAt(0) }}>
-        <h1 ref={title} className="wide absolute inset-x-0 bottom-[6.5rem] origin-[50%_20%] px-[clamp(1rem,3.2vw,3.5rem)] text-[min(12.2vw,24svh)] md:text-[min(10.2vw,24svh)] md:bottom-20">
+        <h1 ref={title} className="wide absolute inset-x-0 bottom-[6.5rem] origin-[50%_20%] px-[clamp(1rem,3.2vw,3.5rem)] text-[min(13.4vw,22svh)] md:text-[min(11.6vw,22svh)] md:bottom-20">
           <span className="block">Anything</span> <span className="block">from anyone</span>
         </h1>
         {signs.map((s, i) => {
           const p = signLook(s, 0);
           return (
-            <p key={s.department} ref={(el) => { words.current[i] = el; }} aria-hidden="true" className="pointer-events-none absolute whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.05em] will-change-transform" style={{ ...look(p), fontStretch: `${p.stretch}%`, fontSize: `min(19vw, ${100 / s.department.length}vw)` }}>
+            <p key={s.department} ref={(el) => { words.current[i] = el; }} aria-hidden="true" className="pointer-events-none absolute whitespace-nowrap font-extrabold leading-none tracking-[-0.05em] will-change-transform" style={{ ...look(p), fontStretch: `${p.stretch}%`, fontSize: `min(19vw, ${100 / s.department.length}vw)` }}>
               {s.department}
             </p>
           );

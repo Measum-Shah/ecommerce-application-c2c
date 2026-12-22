@@ -100,7 +100,7 @@ export function CartButton({ className }: { className: string }) {
   const count = useCart().reduce((n, i) => n + i.qty, 0);
   return (
     <button type="button" onClick={open} aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`} className={className}>
-      Cart{count > 0 && <span className="figures ml-1.5 inline-grid h-6 min-w-6 place-items-center rounded-full bg-[#2b50ff] px-1.5 text-sm text-white">{count}</span>}
+      Cart{count > 0 && <span className="figures ml-1.5 inline-grid h-6 min-w-6 place-items-center rounded-full bg-ink px-1.5 text-sm text-white">{count}</span>}
     </button>
   );
 }

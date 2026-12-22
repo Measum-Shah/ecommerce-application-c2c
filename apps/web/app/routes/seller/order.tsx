@@ -30,7 +30,7 @@ export default function SellerOrder({ loaderData: { shop, order: o } }: Route.Co
       <SellerHeader shop={shop} here="orders" title={`Order ${o.number}`} />
       <main className="wrap grid gap-x-[7vw] gap-y-14 pb-24 pt-12 xl:grid-cols-[1.4fr_1fr]">
         <div className="min-w-0">
-          {o.caution && <p className="mb-8 rounded-2xl bg-[#ffd21f] px-5 py-3.5 text-lg text-ink">{o.caution}</p>}
+          {o.caution && <p className="mb-8 rounded-2xl bg-marigold px-5 py-3.5 text-lg text-ink">{o.caution}</p>}
           <Progress part={o} />
           {o.courier && <p className="mt-4 text-lg">With {o.courier}{o.tracking && `, tracking number ${o.tracking}`}.</p>}
           <Form method="post" className="mt-8 max-w-2xl space-y-5" key={o.status}>

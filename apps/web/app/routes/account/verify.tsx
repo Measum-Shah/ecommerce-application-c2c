@@ -27,7 +27,7 @@ export default function Verify() {
 
   if (result && "done" in result) {
     return (
-      <Room colour="#8fdcb9" thing="camera" title="That's you">
+      <Room colour="#63caa6" thing="camera" title="That's you">
         <p role="status" className="text-xl">Your email address is confirmed.</p>
         <p className="mt-7 flex flex-wrap gap-3"><Link to="/seller" className={buttonClass("ink")}>Open a shop</Link><Link to="/" className={buttonClass("line")}>Look around</Link></p>
       </Room>
@@ -35,14 +35,14 @@ export default function Verify() {
   }
   if (result?.error || token === "") {
     return (
-      <Room colour="#ffd21f" thing="pocket-watch" title="Too late">
+      <Room colour="#ffc533" thing="pocket-watch" title="Too late">
         <p role="alert" className="text-xl">{result?.error?.message ?? "This page only works from the link in our email."}</p>
         <p className="mt-7"><Link to="/account" className={buttonClass("ink")}>Send a new link from my account</Link></p>
       </Room>
     );
   }
   return (
-    <Room colour="#8fdcb9" thing="camera" title="One second">
+    <Room colour="#63caa6" thing="camera" title="One second">
       <p role="status" className="text-xl">Confirming your email address.</p>
       <Form method="post" className="mt-7"><input type="hidden" name="token" value={token ?? ""} /><Submit>Confirm</Submit></Form>
     </Room>

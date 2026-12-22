@@ -18,7 +18,7 @@ export default function Reset() {
   const result = useActionData<typeof action>();
   const token = useLinkToken();
   return (
-    <Room colour="#a994ff" thing="drill" title="Fix it">
+    <Room colour="#ab9dff" thing="drill" title="Fix it">
       {token === "" ? (
         <p className="text-xl">This page only works from the link in our email. <Link to="/forgot" className="font-semibold underline underline-offset-4">Ask for a new link</Link></p>
       ) : (

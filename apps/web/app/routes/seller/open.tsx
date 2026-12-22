@@ -25,7 +25,7 @@ export async function action({ request }: Route.ActionArgs) {
 export default function OpenShop({ loaderData: { user } }: Route.ComponentProps) {
   const result = useActionData<typeof action>();
   return (
-    <Room colour="#ffd21f" thing="desk-lamp" title="Open your shop">
+    <Room colour="#ffc533" thing="desk-lamp" title="Open your shop">
       {user.verified ? (
         <Form method="post" className="space-y-8">
           <FormNote result={result} />

@@ -21,7 +21,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const max = whole(asked.get("max"));
   const send = new URLSearchParams({ page: String(page), size: String(SIZE) });
   for (const [k, v] of Object.entries({ q, department, condition, shop, sort, max: max && `${max}00`, inStock: asked.get("stock") ? "1" : "" })) if (v) send.set(k, v);
-  const found = await api<{ products: Product[]; total: number }>(request, `/catalog/products?${send}`);
+  const found = await api<{ products: Product[]; total: number; guess?: boolean }>(request, `/catalog/products?${send}`);
   if (!found.ok) throw data(null, { status: 503 });
   return { ...found.data, q, department: department as Department | "", condition, shop, sort, max, stock: Boolean(asked.get("stock")), page };
 }
@@ -52,10 +52,10 @@ export default function Find({ loaderData: f }: Route.ComponentProps) {
           <div className="tight flex flex-wrap items-baseline gap-x-[0.28em] gap-y-3 text-[clamp(2rem,5.4vw,5.6rem)]">
             <span>Show me</span>
             <select name="condition" aria-label="Condition" defaultValue={f.condition} className={pick}><option value="">new or used</option><option value="New">new</option><option value="Used">used</option></select>
-            <input type="search" name="q" aria-label="Search for" defaultValue={f.q} placeholder="anything" autoComplete="off" className="min-w-0 border-b-4 border-current bg-transparent outline-none placeholder:text-current placeholder:opacity-60 focus-visible:border-white focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden" style={{ width: `${Math.max(7, Math.min(22, f.q.length + 1)) * 0.46}em` }} />
+            <input type="search" name="q" aria-label="Search for" defaultValue={f.q} placeholder="anything" autoComplete="off" className="h-[1.2em] min-w-0 border-b-4 border-current bg-transparent outline-none placeholder:text-current placeholder:opacity-60 focus-visible:border-white focus-visible:shadow-none focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden" style={{ width: `${Math.max(7, Math.min(22, f.q.length + 1)) * 0.46}em` }} />
             <span>in</span>
             <select name="department" aria-label="Department" defaultValue={f.department} className={pick}><option value="">every department</option>{departments.map((d) => <option key={d}>{d}</option>)}</select>
-            <label className="flex items-baseline gap-[0.2em] whitespace-nowrap">under Rs<input name="max" inputMode="numeric" pattern="[0-9]*" aria-label="Highest price in rupees" defaultValue={f.max} placeholder="any" className="w-[3.4em] border-b-4 border-current bg-transparent outline-none placeholder:text-current placeholder:opacity-60 focus-visible:border-white focus-visible:shadow-none focus-visible:outline-none" /></label>
+            <label className="flex items-baseline gap-[0.2em] whitespace-nowrap">under Rs<input name="max" inputMode="numeric" pattern="[0-9]*" aria-label="Highest price in rupees" defaultValue={f.max} placeholder="any" className="h-[1.2em] w-[3.4em] border-b-4 border-current bg-transparent outline-none placeholder:text-current placeholder:opacity-60 focus-visible:border-white focus-visible:shadow-none focus-visible:outline-none" /></label>
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-lg">
             <label className="flex min-h-11 cursor-pointer items-center gap-2.5"><input type="checkbox" name="stock" value="1" defaultChecked={f.stock} className="size-5 accent-black" />In stock only</label>
@@ -69,7 +69,7 @@ export default function Find({ loaderData: f }: Route.ComponentProps) {
       </header>
       <section aria-label="Results" aria-busy={busy} className={`wrap pb-28 pt-8 transition-opacity ${busy ? "opacity-50" : ""}`}>
         <p role="status" className="text-lg text-muted">
-          {f.total === 0 ? "Nothing fits." : f.total === 1 ? "One thing" : `${f.total.toLocaleString("en-US")} things`}{sellerName && ` from ${sellerName}`}
+          {f.guess && f.total > 0 ? `Nothing has the words “${f.q}”. This is the closest we have: ` : ""}{f.total === 0 ? "Nothing fits." : f.total === 1 ? "One thing" : `${f.total.toLocaleString("en-US")} things`}{sellerName && ` from ${sellerName}`}
         </p>
         {f.total === 0 ? (
           <p className="mt-6 max-w-[34ch] text-2xl">Try one simple word, a higher price, or <Link to="/find" className="font-semibold underline underline-offset-4">start again with everything</Link>.</p>

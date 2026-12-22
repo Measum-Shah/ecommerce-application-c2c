@@ -44,7 +44,7 @@ export function Rummage({ products }: { products: Product[] }) {
 
   if (used.length < 3) return null;
   return (
-    <section aria-labelledby="rummage" className="relative h-[max(46rem,105svh)] touch-pan-y select-none overflow-hidden bg-[#e4e6ec] text-ink">
+    <section aria-labelledby="rummage" className="relative h-[max(46rem,105svh)] touch-pan-y select-none overflow-hidden bg-[#e3e9e5] text-ink">
       <div className="wrap pointer-events-none relative pt-14">
         <h2 id="rummage" className="wide text-[7.6vw]">Have a rummage</h2>
       </div>
@@ -60,7 +60,7 @@ export function Rummage({ products }: { products: Product[] }) {
                 className="group relative block cursor-grab active:cursor-grabbing" style={{ width: `${width}vmin` }}
               >
                 <Thing photo={p.photos[0]!} sizes="45vmin" className="table-shadow h-auto w-full transition-transform duration-300 group-active:scale-105" />
-                <span className="absolute bottom-[8%] right-[2%] block rounded-full bg-[#ffd21f] px-3 py-1.5 text-center text-[0.95rem] font-semibold leading-tight" style={{ rotate: `${turn}deg` }}>
+                <span className="absolute bottom-[8%] right-[2%] block rounded-full bg-marigold px-3 py-1.5 text-center text-[0.95rem] font-semibold leading-tight" style={{ rotate: `${turn}deg` }}>
                   <span className="sr-only">{p.name}, </span><Price paisa={p.price} />
                 </span>
               </Link>

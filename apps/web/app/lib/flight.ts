@@ -38,7 +38,7 @@ export function project(at: { x: number; y: number; z: number }, camera: number)
 
 export function signLook(sign: Sign, camera: number) {
   const { distance, ...rest } = project(sign, camera);
-  return { ...rest, distance, opacity: ramp(distance, 2, 1.5) * ramp(distance, 0.42, 0.75), stretch: 50 + 100 * ramp(distance, 1.9, 0.85) };
+  return { ...rest, distance, opacity: ramp(distance, 2, 1.5) * ramp(distance, 0.42, 0.75), stretch: 75 + 50 * ramp(distance, 1.9, 0.85) };
 }
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

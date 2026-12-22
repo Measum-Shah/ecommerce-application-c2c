@@ -42,7 +42,7 @@ export default function Products({ loaderData: { shop, products } }: Route.Compo
                 const left = count("available");
                 return (
                   <li key={p.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-4">
-                    <span className="grid size-20 shrink-0 place-items-center">{p.photos[0] ? <img src={p.photos[0].small} alt="" className="max-h-full w-auto object-contain" loading="lazy" /> : <span className="text-center text-sm text-muted">No picture</span>}</span>
+                    <span className="block size-20 shrink-0">{p.photos[0] ? <img src={p.photos[0].small} alt="" className="size-full object-contain" loading="lazy" /> : <span className="text-center text-sm text-muted">No picture</span>}</span>
                     <span className="min-w-0 flex-1 basis-64">
                       <Link to={`/seller/products/${p.id}`} className="tight block truncate pb-1 text-[clamp(1.7rem,2.8vw,2.7rem)] hover:underline">{p.title}</Link>
                       <span className={p.status === "live" ? "text-good" : "text-muted"}>{productWords[p.status]}</span><span className="text-muted">, {p.sold} sold</span>

@@ -5,7 +5,7 @@ export type Department = (typeof departments)[number];
 
 /** Each department's own colour. The strong colours on the site all come from here. */
 export const backdrops: Record<Department, string> = {
-  Electronics: "#ff6a2b", Home: "#a8cdf8", Play: "#ffd21f", Wear: "#f7b3d2", Tools: "#a994ff", Books: "#8fdcb9", Other: "#d8d4c8",
+  Electronics: "#ff6a3c", Home: "#cfd68d", Play: "#ffc533", Wear: "#f5a9bf", Tools: "#ab9dff", Books: "#63caa6", Other: "#dcd5c7",
 };
 
 export type Photo = { src: string; small: string; width: number; height: number; cut: boolean; file: string | null };

@@ -57,7 +57,7 @@ function Product({ product, similar, together, talk, loggedIn }: Route.Component
   const soldOut = product.options.every((o) => o.stock === 0);
   const allTaken = option !== null && inCart >= stock;
   const words = product.name.split(" ");
-  // Anybody at full stretch is about 0.95em per letter, so the longest word decides the size.
+  // At full width the type averages 0.72em per letter, so the longest word decides the size.
   const letters = Math.max(...words.map((w) => w.length));
   const short = words.length <= 3 && letters <= 14;
   const photo = product.photos[view] ?? product.photos[0];
@@ -77,7 +77,7 @@ function Product({ product, similar, together, talk, loggedIn }: Route.Component
       <div className="text-ink lg:grid lg:grid-cols-[1fr_27rem]" style={{ background: backdrops[product.department] }}>
         <div className="relative flex h-[82svh] items-center justify-center overflow-hidden lg:sticky lg:top-0 lg:h-svh">
           <h1 className={`wide absolute inset-x-0 top-[5.5rem] px-[clamp(1rem,3.2vw,3.5rem)] lg:top-24 ${short ? "text-[length:var(--m)] lg:text-[length:var(--d)]" : "text-[clamp(1.9rem,4.4vw,4.6rem)]"}`}
-            style={!short ? undefined : { ["--m" as string]: `min(${98 / letters}vw, 20vw)`, ["--d" as string]: `min(calc((100vw - 34rem) / ${letters * 0.95}), 17vw, ${70 / words.length}svh)` }}>
+            style={!short ? undefined : { ["--m" as string]: `min(${118 / letters}vw, 19vw)`, ["--d" as string]: `min(calc((100vw - 34rem) / ${letters * 0.74}), 15vw, ${70 / words.length}svh)` }}>
             {short ? words.map((w, i) => <span key={i} className="block">{w}{" "}</span>) : product.name}
           </h1>
           {product.model && view === 0 ? <ModelView product={product} model={product.model} /> : photo && (
@@ -97,7 +97,7 @@ function Product({ product, similar, together, talk, loggedIn }: Route.Component
               <legend className="font-semibold">{product.optionName}</legend>
               <div className="-ml-3 mt-1 flex flex-wrap">
                 {product.options.map((o) => (
-                  <label key={o.id} className="tight relative cursor-pointer rounded-full px-3 pb-2 pt-1 text-5xl transition-[font-stretch] duration-300 hover:[font-stretch:80%] has-checked:[font-stretch:120%] has-checked:font-extrabold has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-disabled:opacity-60 has-disabled:[font-stretch:62%] has-focus-visible:outline-3 has-focus-visible:outline-[#2b50ff]">
+                  <label key={o.id} className="tight relative cursor-pointer rounded-full px-3 pb-2 pt-1 text-5xl transition-[font-stretch] duration-300 hover:[font-stretch:80%] has-checked:[font-stretch:120%] has-checked:font-extrabold has-disabled:cursor-not-allowed has-disabled:text-muted has-disabled:line-through has-disabled:opacity-60 has-disabled:[font-stretch:62%] has-focus-visible:outline-3 has-focus-visible:outline-accent">
                     <input type="radio" name="option" disabled={o.stock === 0} checked={o.id === option} className="sr-only" onChange={() => { setOption(o.id); setReminded(false); }} />
                     {o.label}{o.stock === 0 && <span className="sr-only"> sold out</span>}
                   </label>
@@ -155,8 +155,8 @@ function Pictures({ photos, name, view, setView }: { photos: Photo[]; name: stri
     <ul aria-label="Pictures" className="absolute inset-x-0 bottom-4 flex justify-center gap-2">
       {photos.map((p, i) => (
         <li key={p.small}>
-          <button type="button" aria-label={`Picture ${i + 1} of ${name}`} aria-pressed={i === view} onClick={() => setView(i)} className={`grid size-16 place-items-center rounded-xl border-[3px] p-1 ${i === view ? "border-ink" : "border-transparent hover:border-ink/40"}`}>
-            <Thing photo={p} small className="max-h-full w-auto object-contain" />
+          <button type="button" aria-label={`Picture ${i + 1} of ${name}`} aria-pressed={i === view} onClick={() => setView(i)} className={`block size-16 rounded-xl border-[3px] p-1 ${i === view ? "border-ink" : "border-transparent hover:border-ink/40"}`}>
+            <Thing photo={p} small className="size-full object-contain" />
           </button>
         </li>
       ))}

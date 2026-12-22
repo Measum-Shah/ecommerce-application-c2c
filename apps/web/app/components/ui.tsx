@@ -2,8 +2,8 @@ import type { ButtonHTMLAttributes } from "react";
 import { formatPrice } from "~/lib/money";
 
 const tones = {
-  solid: "bg-text text-page hover:bg-[#2b50ff] hover:text-white",
-  ink: "bg-ink text-white hover:bg-[#2b50ff]",
+  solid: "bg-text text-page hover:bg-accent hover:text-on-accent",
+  ink: "button-ink bg-ink text-white hover:bg-accent hover:text-on-accent",
   line: "border-2 border-current hover:bg-text hover:text-page",
 } as const;
 
@@ -22,7 +22,7 @@ export function Price({ paisa, was, className = "" }: { paisa: number; was?: num
       {was && (
         <>
           <span className="sr-only">, was </span>
-          <s className="ml-[0.5em] font-normal opacity-60">{formatPrice(was)}</s>
+          <s className="ml-[0.5em] font-normal opacity-75">{formatPrice(was)}</s>
         </>
       )}
     </span>

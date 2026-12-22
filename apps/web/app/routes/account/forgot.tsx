@@ -16,13 +16,13 @@ export default function Forgot() {
   const result = useActionData<typeof action>();
   if (result && "sent" in result) {
     return (
-      <Room colour="#a994ff" thing="spectacles" title="Check your email">
+      <Room colour="#ab9dff" thing="spectacles" title="Check your email">
         <p role="status" className="text-xl">If {result.sent} has an account, a link to choose a new password is on its way. It works for one hour.</p>
       </Room>
     );
   }
   return (
-    <Room colour="#a994ff" thing="spectacles" title="It happens">
+    <Room colour="#ab9dff" thing="spectacles" title="It happens">
       <Form method="post" className="space-y-7">
         <FormNote result={result} />
         <Field label="Email" name="email" type="email" autoComplete="email" required result={result} />

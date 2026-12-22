@@ -17,16 +17,16 @@ export function SellerHeader({ shop, title, here, children }: Props) {
   }[shop.status];
   return (
     <>
-      <header className="bg-desk pb-8 text-ink">
+      <header className="deep pb-10">
         <div className="wrap flex flex-wrap items-center gap-x-6 py-4">
-          <Link to="/" className="wide text-[1.7rem] md:text-[2rem]">{brand.name}</Link>
+          <Link to="/" className="wide text-[1.5rem] md:text-[1.75rem]">{brand.name}</Link>
           <nav aria-label="Seller" className="no-scrollbar order-last -mx-3 flex w-full items-center overflow-x-auto md:order-none md:mx-0 md:w-auto">
             {Object.entries(pages).map(([key, [name, to]]) => (
-              <Link key={key} to={to} aria-current={here === key ? "page" : undefined} className={`flex min-h-11 shrink-0 items-center rounded-full px-4 font-semibold ${here === key ? "bg-ink text-white" : "hover:bg-ink/10"}`}>{name}</Link>
+              <Link key={key} to={to} aria-current={here === key ? "page" : undefined} className={`flex min-h-11 shrink-0 items-center rounded-full px-4 font-semibold ${here === key ? "bg-marigold text-ink" : "hover:bg-white/10"}`}>{name}</Link>
             ))}
           </nav>
           <Link to="/account" className="ml-auto hidden min-h-11 items-center font-semibold underline-offset-4 hover:underline lg:flex">{shop.name}</Link>
-          <ThemeToggle className="-mr-3 ml-auto hover:bg-ink/10 lg:ml-0" />
+          <ThemeToggle className="-mr-3 ml-auto hover:bg-white/10 lg:ml-0" />
         </div>
         <div className="wrap mt-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 md:mt-14">
           <h1 aria-live="polite" className="wide max-w-[17ch] break-words text-[clamp(2.6rem,7vw,7.5rem)]">{title}</h1>
@@ -34,7 +34,7 @@ export function SellerHeader({ shop, title, here, children }: Props) {
         </div>
       </header>
       {notice && (
-        <p role="status" className={`text-ink ${shop.status === "pending" ? "bg-[#ffd21f]" : "bg-[#ff6a2b]"}`}>
+        <p role="status" className={`text-ink ${shop.status === "pending" ? "bg-marigold" : "bg-ember"}`}>
           <span className="wrap flex flex-wrap gap-x-6 py-4 text-lg">{notice}{shop.status === "rejected" && <Link to="/seller/shop" className="font-semibold underline underline-offset-4">Change my shop</Link>}</span>
         </p>
       )}
