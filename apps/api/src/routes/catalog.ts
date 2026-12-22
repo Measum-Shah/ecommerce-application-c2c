@@ -4,6 +4,8 @@ import { id, op } from "../lib/db-helpers.ts";
 import { ApiError } from "../lib/errors.ts";
 import { gramsOf, queryGroups, wordScore } from "../lib/search.ts";
 import { departments, Product, showProduct, type ProductDoc } from "../models/product.ts";
+import { needUser, needVerified } from "../middleware/auth.ts";
+import { Activity, LostSearch, Question, Report, Review } from "../models/talk.ts";
 import { Shop } from "../models/shop.ts";
 
 /** What everyone can see without logging in. */
@@ -47,6 +49,8 @@ catalog.get("/products", async (req, res) => {
   const skip = (f.page - 1) * f.size;
   if (f.q) {
     const found = (await searchWords(f.q, where)).map((x) => x.p as unknown as ProductDoc);
+    if (req.user && f.page === 1) await Activity.create({ userId: req.user._id, kind: "search", query: f.q });
+    if (!found.length && f.page === 1) await LostSearch.updateOne({ query: f.q.toLowerCase() }, { $inc: { times: 1 }, $set: { last: new Date() } }, { upsert: true });
     if (f.sort !== "best") found.sort(compare[f.sort]);
     return void res.json({ products: found.slice(skip, skip + f.size).map(card), total: found.length });
   }
@@ -57,6 +61,7 @@ catalog.get("/products", async (req, res) => {
 catalog.get("/products/:slug", async (req, res) => {
   const product = await Product.findOne({ slug: String(req.params.slug), visible: true }).populate(withShop);
   if (!product) throw new ApiError(404, "not_found", "There is no such product.");
+  if (req.user) await Activity.create({ userId: req.user._id, kind: "view", productId: product._id });
   const near = await Product.find({ visible: true, _id: op({ $ne: product._id }), department: product.department }).sort({ sold: -1, createdAt: -1 }).limit(8).populate(withShop);
   res.json({ product: card(product), similar: near.slice(0, 4).map(card) });
 });
@@ -66,6 +71,35 @@ catalog.post("/lines", async (req, res) => {
   const { items } = z.object({ items: z.array(z.object({ productId: id, optionId: id })).max(60) }).parse(req.body);
   const found = await Product.find({ _id: op({ $in: items.map((i) => i.productId) }), visible: true }).populate(withShop);
   res.json({ products: found.map(card) });
+});
+
+catalog.get("/products/:slug/talk", async (req, res) => {
+  const product = await Product.findOne({ slug: String(req.params.slug), visible: true });
+  if (!product) throw new ApiError(404, "not_found", "There is no such product.");
+  const [reviews, questions] = await Promise.all([
+    Review.find({ productId: product._id }).sort({ createdAt: -1 }).limit(50).populate<{ buyerId: { name: string } | null }>("buyerId", "name"),
+    Question.find({ productId: product._id, answer: op({ $exists: true }) }).sort({ answeredAt: -1 }).limit(30),
+  ]);
+  // First name and initial only.
+  const short = (name = "Someone") => { const [first, ...rest] = name.split(" "); return rest.length ? `${first} ${rest.at(-1)![0]}.` : first!; };
+  res.json({ reviews: reviews.map((r) => ({ id: r.id as string, by: short(r.buyerId?.name), rating: r.rating, text: r.text, at: r.createdAt.toISOString() })), questions: questions.map((q) => ({ id: q.id as string, text: q.text, answer: q.answer! })) });
+});
+
+catalog.post("/products/:slug/questions", needVerified, async (req, res) => {
+  const { text } = z.object({ text: z.string("Write your question.").trim().min(5, "Write your question.").max(300, "Use at most 300 characters.") }).parse(req.body);
+  const product = await Product.findOne({ slug: String(req.params.slug), visible: true });
+  if (!product) throw new ApiError(404, "not_found", "There is no such product.");
+  if ((await Question.countDocuments({ askerId: req.user!._id, createdAt: op({ $gt: new Date(Date.now() - 86_400_000) }) })) >= 20) throw new ApiError(429, "slow_down", "That's a lot of questions for one day. Try again tomorrow.");
+  await Question.create({ productId: product._id, shopId: product.shopId, askerId: req.user!._id, text });
+  res.status(201).json({ ok: true });
+});
+
+catalog.post("/products/:slug/report", needUser, async (req, res) => {
+  const { reason } = z.object({ reason: z.string("Say what is wrong.").trim().min(5, "Say what is wrong.").max(300) }).parse(req.body);
+  const product = await Product.findOne({ slug: String(req.params.slug), visible: true });
+  if (!product) throw new ApiError(404, "not_found", "There is no such product.");
+  await Report.updateOne({ productId: product._id, reporterId: req.user!._id }, { $set: { reason, open: true } }, { upsert: true });
+  res.status(201).json({ ok: true });
 });
 
 catalog.get("/shops", async (_req, res) => {

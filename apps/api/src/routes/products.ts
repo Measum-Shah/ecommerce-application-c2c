@@ -8,6 +8,7 @@ import { Photo } from "../models/photo.ts";
 import { departments, newSlug, Product, showOwnProduct, type ProductDoc } from "../models/product.ts";
 import type { ShopDoc } from "../models/shop.ts";
 import { StockMove } from "../models/stock.ts";
+import { OWE_LIMIT, shopBalance } from "../services/ledger.ts";
 import { parseCsv } from "../services/csv.ts";
 import { moveStock } from "../services/stock.ts";
 import { smallName } from "./photos.ts";
@@ -55,6 +56,11 @@ async function findPhotos(shop: ShopDoc, files: string[], known: ProductDoc["pho
   });
 }
 
+async function mustNotOwe(shop: ShopDoc) {
+  const { owes } = await shopBalance(shop._id);
+  if (owes > OWE_LIMIT) throw new ApiError(403, "owes", `Your unpaid commission is Rs ${(owes / 100).toLocaleString("en-US")}. Pay it before publishing more products.`);
+}
+
 /** Decides what "publish" leads to for this shop and these words. */
 function settle(product: ProductDoc, shop: ShopDoc, publish: boolean) {
   if (publish) {
@@ -87,6 +93,7 @@ products.post("/", async (req, res) => {
   mayChange(shop);
   const p = input.parse(req.body);
   const publish = req.body.publish === true;
+  if (publish) await mustNotOwe(shop);
   const flag = await mustBeAllowed(req.user!._id, `Product ${p.title}`, ...words(p));
   const photos = await findPhotos(shop, p.photos);
   const made = await together(async (session) => {
@@ -163,6 +170,7 @@ products.put("/:id", async (req, res) => {
     title: p.title, department: p.department, condition: p.condition, wear: p.condition === "Used" ? p.wear : undefined, summary: p.summary, facts: p.facts, tags: p.tags, price: p.price, was: p.was ?? undefined,
     optionName: p.optionName || undefined, photos: await findPhotos(shop, p.photos, product.photos), variants,
   });
+  if (req.body.publish === true && product.status !== "live") await mustNotOwe(shop);
   if (reworded) product.flag = flag;
   settle(product, shop, req.body.publish === true || (product.status === "live" && reworded));
   await product.save();
@@ -174,7 +182,10 @@ products.post("/:id/status", async (req, res) => {
   mayChange(shop);
   const product = await own(shop, req.params.id);
   const { status } = z.object({ status: z.enum(["live", "paused", "archived"]) }).parse(req.body);
-  if (status === "live") settle(product, shop, true);
+  if (status === "live") {
+    await mustNotOwe(shop);
+    settle(product, shop, true);
+  }
   else {
     if (status === "archived" && product.variants.some((v) => v.reserved > 0)) throw new ApiError(409, "in_orders", "Finish the open orders for this product before deleting it.");
     product.status = status;

@@ -8,6 +8,8 @@ import { sendMail } from "../lib/mail.ts";
 import { checkPassword, fingerprint, hashPassword, newToken } from "../lib/secrets.ts";
 import { endSession, needUser, sessionToken, startSession } from "../middleware/auth.ts";
 import { EmailLink, Session } from "../models/session.ts";
+import { Product, showPhoto } from "../models/product.ts";
+import { Activity } from "../models/talk.ts";
 import { Shop, showShop } from "../models/shop.ts";
 import { showUser, User, type UserDoc } from "../models/user.ts";
 
@@ -83,6 +85,18 @@ auth.patch("/me", needUser, async (req, res) => {
   req.user!.name = z.object({ name }).parse(req.body).name;
   await req.user!.save();
   res.json({ user: showUser(req.user!) });
+});
+
+/** What this person looked at and searched for, newest first and without repeats. */
+auth.get("/history", needUser, async (req, res) => {
+  const latest = (kind: string, field: string) => Activity.aggregate<{ _id: unknown }>([{ $match: { userId: req.user!._id, kind } }, { $group: { _id: `$${field}`, at: { $max: "$at" } } }, { $sort: { at: -1 } }, { $limit: 12 }]);
+  const [viewed, searches] = await Promise.all([latest("view", "productId"), latest("search", "query")]);
+  const found = await Product.find({ _id: mongoose.trusted({ $in: viewed.map((v) => v._id) }), visible: true });
+  res.json({ viewed: viewed.flatMap((v) => found.find((p) => p.id === String(v._id)) ?? []).map((p) => ({ slug: p.slug, name: p.title, photo: p.photos[0] ? showPhoto(p.photos[0]) : null })), searches: searches.map((s) => s._id) });
+});
+auth.delete("/history", needUser, async (req, res) => {
+  await Activity.deleteMany({ userId: req.user!._id });
+  res.status(204).end();
 });
 
 auth.post("/verify", async (req, res) => {

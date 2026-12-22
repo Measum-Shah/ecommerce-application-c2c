@@ -8,6 +8,8 @@ import { admin } from "./routes/admin.ts";
 import { auth } from "./routes/auth.ts";
 import { catalog } from "./routes/catalog.ts";
 import { photos } from "./routes/photos.ts";
+import { orders } from "./routes/orders.ts";
+import { desk } from "./routes/seller.ts";
 import { products } from "./routes/products.ts";
 import { shop } from "./routes/shop.ts";
 
@@ -36,7 +38,9 @@ export function createApp() {
   app.use("/auth", auth);
   app.use("/catalog", catalog);
   app.use("/shop/products", products);
+  app.use("/shop/desk", desk);
   app.use("/shop", shop);
+  app.use("/orders", orders);
   app.use("/photos", photos);
   app.use("/admin", admin);
 

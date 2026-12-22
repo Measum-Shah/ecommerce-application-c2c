@@ -1,3 +1,4 @@
+import { addressSchema } from "./order.ts";
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 
 const schema = new Schema(
@@ -7,6 +8,8 @@ const schema = new Schema(
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: ["member", "admin"], default: "member", required: true },
     emailVerifiedAt: Date,
+    /** The last delivery address used, to fill in next time. */
+    address: addressSchema,
   },
   { timestamps: true },
 );
