@@ -82,6 +82,7 @@ test("a seller packs an order and can undo it", async ({ page }) => {
   await visit(page, "/seller");
   const pack = page.getByRole("button", { name: "Mark as packed" });
   await expect(pack).toBeDisabled();
+  await expect(page.getByText("1 × Phulkari table lamp, Rose phulkari")).toBeVisible();
   await page.getByRole("checkbox").nth(0).check();
   await expect(pack).toBeDisabled(); // two different items in this order
   await page.getByRole("checkbox").nth(1).check();

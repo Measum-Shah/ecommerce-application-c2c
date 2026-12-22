@@ -62,7 +62,7 @@ function Work({ task, onDone }: { task: Task; onDone: (result: string) => void }
                 <label className="flex min-h-11 cursor-pointer items-center gap-3">
                   <input type="checkbox" checked={picked.includes(i)} onChange={() => setPicked((p) => (p.includes(i) ? p.filter((n) => n !== i) : [...p, i]))} className="size-5 accent-[var(--action)]" />
                   <span className={picked.includes(i) ? "text-muted line-through" : ""}>
-                    {item.qty} × 
+                    {item.qty} × {[getProduct(item.slug)!.name, describe(item)].filter(Boolean).join(", ")}
                   </span>
                 </label>
               </li>
