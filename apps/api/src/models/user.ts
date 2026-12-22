@@ -1,0 +1,17 @@
+import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
+
+const schema = new Schema(
+  {
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
+    passwordHash: { type: String, required: true, select: false },
+    role: { type: String, enum: ["member", "admin"], default: "member", required: true },
+    emailVerifiedAt: Date,
+  },
+  { timestamps: true },
+);
+
+export const User = model("User", schema);
+export type UserDoc = HydratedDocument<InferSchemaType<typeof schema>>;
+
+export const showUser = (u: UserDoc) => ({ id: u.id as string, name: u.name, email: u.email, role: u.role, verified: Boolean(u.emailVerifiedAt) });

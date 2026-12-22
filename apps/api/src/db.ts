@@ -9,8 +9,24 @@ mongoose.set("sanitizeFilter", true);
 
 let local: { stop: () => Promise<unknown> } | null = null;
 
+const LOCAL = "mongodb://127.0.0.1:27027/allkind?replicaSet=allkind";
+
+/** The API may already be running it, for example while a script is used. */
+async function alreadyRunning() {
+  const probe = mongoose.createConnection(LOCAL, { serverSelectionTimeoutMS: 700 });
+  try {
+    await probe.asPromise();
+    return true;
+  } catch {
+    return false;
+  } finally {
+    await probe.close();
+  }
+}
+
 /** Development database. A one-member replica set, because transactions need one. */
 async function startLocal() {
+  if (await alreadyRunning()) return LOCAL;
   const { MongoMemoryReplSet } = await import("mongodb-memory-server");
   const dbPath = path.join(config.DATA_DIR, "mongo");
   fs.mkdirSync(dbPath, { recursive: true });
@@ -20,7 +36,7 @@ async function startLocal() {
     instanceOpts: [{ port: 27027, dbPath, storageEngine: "wiredTiger" }],
   });
   local = { stop: () => server.stop({ doCleanup: false }) };
-  return server.getUri("allkind");
+  return LOCAL;
 }
 
 export async function connect(uri = config.MONGODB_URI) {
