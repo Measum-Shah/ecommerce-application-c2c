@@ -19,8 +19,9 @@ export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: bo
     question: () => "A buyer has a question",
     stock: () => "Running low",
   }[task.kind]();
+  const count = task.kind === "pack" ? task.items.reduce((n, i) => n + i.qty, 0) : 0;
   const detail =
-    task.kind === "pack" ? `${task.items.reduce((n, i) => n + i.qty, 0)} to ${task.city}`
+    task.kind === "pack" ? `${count} ${count === 1 ? "item" : "items"} to ${task.city}`
     : task.kind === "stock" ? `${product.name}, size ${task.size}, ${task.left} left`
     : product.name;
 
@@ -29,11 +30,13 @@ export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: bo
       <h3>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={onToggle} className="flex w-full items-center gap-4 px-3 py-4 text-left hover:bg-surface md:px-5">
           <Garment shape={product.shape} fabric={lead.colour} className="size-14 shrink-0" />
-          <span className="min-w-0 flex-1">
+          <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <span>
             <span className="block text-lg font-semibold leading-snug">{title}</span>
             <span className="block text-muted">{detail}</span>
           </span>
-          <span className={`max-w-[9.5rem] text-right text-[0.95rem] ${task.late ? "font-semibold text-link" : "text-muted"}`}>{task.due}</span>
+          <span className={`text-[0.95rem] sm:max-w-[9.5rem] sm:text-right ${task.late ? "font-semibold text-link" : "text-muted"}`}>{task.due}</span>
+          </span>
         </button>
       </h3>
       <div id={id} hidden={!open} className="px-3 pb-6 md:pl-[5.75rem] md:pr-5">
