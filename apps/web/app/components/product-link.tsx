@@ -35,7 +35,7 @@ export function Stall({ products, label }: { products: Product[]; label: string 
         return (
           <li key={p.slug} className="min-w-[12.5rem] shrink-0 grow snap-start">
             <Link to={`/p/${p.slug}`} viewTransition className="group block h-full">
-              <div className={`flex justify-center border-b-[12px] ${rail ? "h-[23.5rem] border-t-[9px]" : "h-[21.5rem]"} border-[#8d7a63] px-5 ${hanging ? "items-start" : "items-end"}`}>
+              <div className={`flex justify-center border-b-[12px] ${rail ? "h-[23.5rem] border-t-[9px]" : "h-[21.5rem]"} border-wood px-5 ${hanging ? "items-start" : "items-end"}`}>
                 <div className={hanging ? "swing -mt-1.5" : "transition-transform duration-300 group-hover:-translate-y-2"} style={{ height: `${hanging ? 21 : standing[p.shape]}rem` }}>
                   <ProductArt product={p} hanging={hanging} className="h-full w-auto" />
                 </div>

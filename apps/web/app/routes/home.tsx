@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import { Lanes } from "~/components/lanes";
 import { Pattern } from "~/components/pattern";
@@ -17,13 +17,17 @@ export const meta: Route.MetaFunction = () => [
 const bleed = "pl-[max(clamp(1rem,4vw,3.5rem),calc((100vw-88rem)/2+3.5rem))]";
 
 export default function Home() {
+  const [department, setDepartment] = useState<Department | null>(null);
+  const stall = useRef<HTMLHeadingElement>(null);
+  const walkInto = (d: Department) => {
+    setDepartment(d);
+    stall.current?.focus({ preventScroll: true });
+    stall.current?.scrollIntoView({ block: "start" });
+  };
   return (
     <>
-      <div className="wrap">
-        <h1 className="title mb-7 mt-3 max-w-[20ch] text-[clamp(2.1rem,5.2vw,4.6rem)] font-bold leading-[1.04] md:mt-6">{brand.tagline}</h1>
-      </div>
-      <div className="md:wrap"><Lanes /></div>
-      <OutToday />
+      <Lanes onEnter={walkInto} />
+      <OutToday department={department} setDepartment={setDepartment} heading={stall} />
       <SecondHand />
       <Shops />
       <CarryOn />
@@ -31,14 +35,15 @@ export default function Home() {
   );
 }
 
-function OutToday() {
-  const [department, setDepartment] = useState<Department | null>(null);
+type StallProps = { department: Department | null; setDepartment: (d: Department | null) => void; heading: RefObject<HTMLHeadingElement | null> };
+
+function OutToday({ department, setDepartment, heading }: StallProps) {
   const shown = department ? products.filter((p) => p.department === department) : products.filter((p) => p.condition === "New");
   const chip = (active: boolean) => `min-h-11 rounded-[3px] px-4 font-semibold ${active ? "bg-text text-page" : "hover:bg-sunken"}`;
   return (
-    <section aria-labelledby="today" className="mt-24">
+    <section aria-labelledby="today" className="wall-sun pb-16 pt-14">
       <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <h2 id="today" className="title text-3xl md:text-4xl">Out on the stall today</h2>
+        <h2 id="today" ref={heading} tabIndex={-1} className="scroll-mt-10 outline-none title text-3xl md:text-4xl">Out on the stall today</h2>
         <div role="group" aria-label="Filter by department" className="flex flex-wrap md:-mr-4">
           <button type="button" aria-pressed={!department} onClick={() => setDepartment(null)} className={chip(!department)}>Everything new</button>
           {departments.map((d) => (
@@ -54,12 +59,14 @@ function OutToday() {
 function SecondHand() {
   const used = products.filter((p) => p.condition === "Used");
   return (
-    <section aria-labelledby="used" className="wrap mt-24 grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,21rem)_1fr] lg:items-end">
+    <section aria-labelledby="used" className="wall-sea pb-16 pt-16">
+      <div className="wrap grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,21rem)_1fr] lg:items-end">
       <div className="lg:pb-32">
         <h2 id="used" className="title text-3xl md:text-4xl">Still plenty of life left</h2>
         <p className="mt-4 max-w-[36ch] text-muted">Second-hand things from shops and people. Sellers have to describe the wear before they can list anything as used.</p>
       </div>
       <Stall products={used} label="Used products" />
+      </div>
     </section>
   );
 }

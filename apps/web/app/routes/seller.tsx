@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Pattern } from "~/components/pattern";
 import { SalesChart } from "~/components/sales-chart";
 import { TaskRow } from "~/components/task-row";
+import { Skyline } from "~/components/skyline";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { Price } from "~/components/ui";
 import { brand } from "~/lib/brand";
@@ -59,15 +60,16 @@ export default function SellerToday() {
         <p className="mt-auto hidden p-5 text-sm text-[#c9cce6] lg:block">Preview with sample data. The greyed-out sections come in later phases.</p>
       </aside>
 
-      <main className="min-w-0 px-[clamp(1rem,3.5vw,3.5rem)] pb-20 pt-7">
-        <header className="flex items-start justify-between gap-4">
-          <h1 className="title text-3xl md:text-[2.75rem]" aria-live="polite">
+      <main className="min-w-0 pb-20">
+        <header className="sky relative flex h-52 items-start justify-between gap-4 overflow-hidden px-[clamp(1rem,3.5vw,3.5rem)] pt-7 md:h-60">
+          <Skyline className="absolute inset-x-0 bottom-0 h-24 w-full md:h-28" />
+          <h1 className="title relative text-3xl md:text-[2.75rem]" aria-live="polite">
             {left.length === 0 ? "Nothing left for today" : `${left.length} ${left.length === 1 ? "thing needs" : "things need"} you today`}
           </h1>
-          <ThemeToggle />
+          <ThemeToggle className="relative" />
         </header>
 
-        <div className="mt-8 grid items-start gap-x-14 gap-y-14 xl:grid-cols-[1.25fr_1fr]">
+        <div className="mt-9 grid items-start gap-x-14 px-[clamp(1rem,3.5vw,3.5rem)] gap-y-14 xl:grid-cols-[1.25fr_1fr]">
           <section aria-label="To do" className="min-w-0">
             {left.length > 0 ? (
               <ol className="divide-y divide-line border-y border-line">

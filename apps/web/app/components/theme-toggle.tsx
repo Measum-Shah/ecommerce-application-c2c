@@ -14,7 +14,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     }
   };
   return (
-    <button type="button" onClick={toggle} aria-label="Switch between light and dark" className={`grid size-11 place-items-center rounded-[3px] hover:bg-sunken ${className}`}>
+    <button type="button" onClick={toggle} aria-label="Switch between light and dark" className={`grid size-11 place-items-center rounded-[3px] hover:bg-black/10 dark:hover:bg-white/15 ${className}`}>
       <Moon className="size-5 dark:hidden" />
       <Sun className="hidden size-5 dark:block" />
     </button>

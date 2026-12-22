@@ -15,6 +15,11 @@ const boxes: Record<ItemShape, [number, number, number, number]> = {
   chair: [84, 40, 232, 424], books: [66, 212, 268, 190], bat: [150, 12, 100, 476], bottle: [142, 96, 116, 316],
 };
 
+/** Where to zoom in when the middle of the drawing is empty or dull. */
+const closeUps: Partial<Record<ItemShape, [number, number, number, number]>> = {
+  phone: [130, 92, 104, 104], headphones: [78, 214, 130, 130], chair: [92, 196, 130, 130], khussa: [190, 120, 130, 130],
+};
+
 const hangs: ItemShape[] = ["kurta", "angrakha", "shawl", "waistcoat", "shalwar"];
 export const canHang = (shape: ItemShape) => hangs.includes(shape);
 
@@ -38,7 +43,7 @@ export function ItemArt({ shape, finish, view = "front", hanging = false, label 
   const [x, y, w, h] = boxes[shape];
   // A phone screen says little up close, so its close-up is the camera side.
   const phoneCloseUp = shape === "phone" && view === "detail";
-  const box = phoneCloseUp ? [130, 92, 104, 104] : view === "detail" ? [x + w * 0.3, y + h * 0.24, w * 0.42, h * 0.42] : hanging ? [20, -2, 360, 502] : [x, y, w, h];
+  const box = view === "detail" ? closeUps[shape] ?? [x + w * 0.3, y + h * 0.24, w * 0.42, h * 0.42] : hanging ? [20, -2, 360, 502] : [x, y, w, h];
   return (
     <svg
       viewBox={box.join(" ")}

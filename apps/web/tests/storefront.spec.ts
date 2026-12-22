@@ -56,10 +56,11 @@ test("viewed products appear on the home page and can be cleared", async ({ page
   await expect(viewed).toBeHidden();
 });
 
-test("lanes open and the stall filters by department", async ({ page }) => {
+test("walking into a shop fills the stall with that department", async ({ page }) => {
   await visit(page, "/");
-  await page.getByRole("button", { name: "Open Electronics" }).click();
-  await expect(page.getByRole("link", { name: "See the headphones" })).toBeVisible();
+  await page.getByRole("button", { name: "Walk into Electronics" }).click();
+  await expect(page.getByRole("heading", { name: "Out on the stall today" })).toBeFocused();
+  await expect(page.getByRole("list", { name: "Products on the stall" }).getByRole("listitem")).toHaveCount(2);
   await page.getByRole("button", { name: "Books", exact: true }).click();
   await expect(page.getByRole("list", { name: "Products on the stall" }).getByRole("listitem")).toHaveCount(1);
 });

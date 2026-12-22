@@ -19,6 +19,17 @@
   --link: #b01832;
   --good: #0b7a54;
   --offer: #ffb21a;
+  /* The square by day */
+  --sky: #74cbec;
+  --sky-low: #ffe6ad;
+  --far: #58abcf;
+  --near: #3f8fb8;
+  --window: #2b6d92;
+  --lamp: #fff1d0;
+  --wall-sun: #ffcb52;
+  --wall-sea: #86d8d3;
+  --wood: #7a4526;
+  --ground: #e2b98a;
 }
 
 [data-theme="dark"] {
@@ -34,6 +45,17 @@
   --link: #ff8fa1;
   --good: #58d0a4;
   --offer: #ffb21a;
+  /* The same square after dark */
+  --sky: #110d33;
+  --sky-low: #8a2c63;
+  --far: #35205f;
+  --near: #1f1347;
+  --window: #ffc34d;
+  --lamp: #ffd98c;
+  --wall-sun: #33205c;
+  --wall-sea: #0c4450;
+  --wood: #a8683c;
+  --ground: #3a2350;
 }
 
 @theme inline {
@@ -49,6 +71,9 @@
   --color-good: var(--good);
   --color-offer: var(--offer);
   --color-ink: #17173a;
+  --color-sky: var(--sky);
+  --color-wood: var(--wood);
+  --color-lamp: var(--lamp);
   --font-display: "Unbounded Variable", sans-serif;
   --font-sans: "Hanken Grotesk Variable", sans-serif;
   --font-figures: "Martian Mono Variable", monospace;
@@ -150,8 +175,36 @@
   from { transform: translateX(100%); }
 }
 
-.bolt-open { animation: bolt-open 0.45s ease-out; }
-@keyframes bolt-open {
-  from { opacity: 0; }
-  40% { opacity: 0; }
+/* Painted walls need stronger quiet text than the page does. */
+.wall-sun,
+.wall-sea {
+  --muted: #3a3557;
+  --sunken: rgb(23 23 58 / 0.12);
 }
+.wall-sun { background: var(--wall-sun); }
+.wall-sea { background: var(--wall-sea); }
+[data-theme="dark"] :is(.wall-sun, .wall-sea) {
+  --muted: #d3cdea;
+  --sunken: rgb(255 255 255 / 0.12);
+}
+
+/* Pointed bazaar arch. The shape is defined once in store-layout.tsx. */
+.arch { clip-path: url(#arch); }
+
+.sky {
+  background: linear-gradient(var(--sky) 25%, var(--sky-low) 82%);
+}
+
+/* Lights come on after dark. */
+.bulb { fill: #fff7e0; stroke: #17173a; stroke-width: 1.5; }
+[data-theme="dark"] .bulb {
+  fill: #ffd76a;
+  stroke: none;
+  filter: drop-shadow(0 0 7px #ffc13d);
+}
+.shop-light { background: var(--lamp); transition: background-color 0.25s; }
+[data-theme="dark"] .shop-light {
+  background: radial-gradient(circle at 50% 22%, #fff3cc, #ffc863 55%, #c9722f);
+}
+.shop:is(:hover, :focus-visible) .shop-item { transform: translateY(-8px) scale(1.04); }
+.shop-item { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: 50% 100%; }

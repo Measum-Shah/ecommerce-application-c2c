@@ -107,7 +107,7 @@ export function CartButton() {
   const open = useOpenParcels();
   const count = useCart().reduce((n, i) => n + i.qty, 0);
   return (
-    <button type="button" onClick={open} aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`} className="relative grid size-11 place-items-center rounded-[3px] hover:bg-sunken">
+    <button type="button" onClick={open} aria-label={`Open cart, ${count} ${count === 1 ? "item" : "items"}`} className="relative grid size-11 place-items-center rounded-[3px] hover:bg-black/10 dark:hover:bg-white/15">
       <ShoppingBag className="size-5" />
       {count > 0 && <span className="figures absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-action px-1 text-[0.7rem] text-white">{count}</span>}
     </button>

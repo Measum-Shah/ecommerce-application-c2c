@@ -1,13 +1,19 @@
 import { useId } from "react";
 import { finishes, type Finish, type FinishId } from "~/lib/finishes";
 
+/** Size of one repeat. */
+const tile: Record<Finish["print"], [number, number]> = {
+  ajrak: [80, 80], khes: [32, 32], susi: [36, 36], phulkari: [48, 48], buti: [44, 44], plain: [12, 12], solid: [12, 12],
+  star: [64, 64], scallop: [48, 48], cube: [48, 84],
+};
+
 /** Repeating print. Every motif is drawn for this project. */
 export function PatternFill({ id, finish, scale = 1 }: { id: string; finish: Finish; scale?: number }) {
   const { print, ground: g, motif: m, accent: a } = finish;
-  const size = { ajrak: 80, khes: 32, susi: 36, phulkari: 48, buti: 44, plain: 12, solid: 12 }[print];
+  const [width, height] = tile[print];
   return (
-    <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
-      <rect width={size} height={size} fill={g} />
+    <pattern id={id} width={width} height={height} patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
+      <rect width={width} height={height} fill={g} />
       {print === "ajrak" && <Ajrak m={m} a={a} g={g} />}
       {print === "khes" && (
         <g fill={m}>
@@ -38,6 +44,35 @@ export function PatternFill({ id, finish, scale = 1 }: { id: string; finish: Fin
           <circle cx="11" cy="23" r="1.8" fill={a} />
           <path d="M33 27c5 4 5 10 0 14-5-4-5-10 0-14z" fill={m} />
           <circle cx="33" cy="1.6" r="1.8" fill={a} />
+        </g>
+      )}
+      {print === "star" && (
+        <g>
+          <path d="M32 4l8.2 8.2H51.8V23.8L60 32l-8.2 8.2v11.6H40.2L32 60l-8.2-8.2H12.2V40.2L4 32l8.2-8.2V12.2h11.6z" fill={m} />
+          <path d="M32 15l5 5h7v7l5 5-5 5v7h-7l-5 5-5-5h-7v-7l-5-5 5-5v-7h7z" fill={g} />
+          <path d="M32 24l8 8-8 8-8-8z" fill={a} />
+          <path d="M0-9l9 9-9 9-9-9zM64-9l9 9-9 9-9-9zM0 55l9 9-9 9-9-9zM64 55l9 9-9 9-9-9z" fill={a} />
+        </g>
+      )}
+      {print === "scallop" && (
+        <g strokeWidth="3" stroke={m}>
+          {[[0, 0], [48, 0], [24, 24], [0, 48], [48, 48]].map(([cx, cy]) => (
+            <g key={`${cx}-${cy}`} fill={g}>
+              <circle cx={cx} cy={cy} r="24" />
+              <circle cx={cx} cy={cy! + 3} r="15" />
+              <circle cx={cx} cy={cy! + 7} r="5" fill={a} stroke="none" />
+            </g>
+          ))}
+        </g>
+      )}
+      {print === "cube" && (
+        <g>
+          {[[24, 0], [0, 42], [48, 42], [24, 84]].map(([cx, cy]) => (
+            <g key={`${cx}-${cy}`} transform={`translate(${cx} ${cy})`}>
+              <path d="M0-28L24-14 0 0-24-14z" fill={a} />
+              <path d="M24-14V14L0 28V0z" fill={m} />
+            </g>
+          ))}
         </g>
       )}
       {print === "plain" && <path d="M0 6h12M6 0v12" stroke={m} strokeWidth=".7" opacity=".5" />}

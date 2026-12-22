@@ -36,12 +36,12 @@ export type Product = {
 };
 
 export const sellers: Seller[] = [
-  { id: "rafi", name: "Rafi Electronics", city: "Lahore", about: "Phones and audio, new and used, tested before they ship.", since: 2009, pattern: "susiSky", delivery: rupees(250) },
-  { id: "nayaghar", name: "Naya Ghar", city: "Karachi", about: "Lamps, cookware and furniture for small flats.", since: 2016, pattern: "phulkariRose", delivery: rupees(350) },
-  { id: "soomro", name: "Soomro Block House", city: "Hala", about: "Ajrak printed with carved wooden blocks.", since: 1987, pattern: "ajrakIndigo", delivery: rupees(250) },
-  { id: "kitab", name: "Purani Kitab", city: "Islamabad", about: "Second-hand books, sorted and graded by hand.", since: 2012, pattern: "khesLeaf", delivery: rupees(150) },
-  { id: "sialkot", name: "Sialkot Bat Works", city: "Sialkot", about: "Cricket bats shaped and pressed in their own workshop.", since: 1994, pattern: "ajrakMadder", delivery: rupees(300) },
-  { id: "kasur", name: "Kasur Khussa Works", city: "Kasur", about: "Leather khussa stitched on wooden lasts.", since: 1996, pattern: "phulkariInk", delivery: rupees(300) },
+  { id: "rafi", name: "Rafi Electronics", city: "Lahore", about: "Phones and audio, new and used, tested before they ship.", since: 2009, pattern: "tileInk", delivery: rupees(250) },
+  { id: "nayaghar", name: "Naya Ghar", city: "Karachi", about: "Lamps, cookware and furniture for small flats.", since: 2016, pattern: "tileRuby", delivery: rupees(350) },
+  { id: "soomro", name: "Soomro Block House", city: "Hala", about: "Ajrak printed with carved wooden blocks.", since: 1987, pattern: "tileSky", delivery: rupees(250) },
+  { id: "kitab", name: "Purani Kitab", city: "Islamabad", about: "Second-hand books, sorted and graded by hand.", since: 2012, pattern: "tileLeaf", delivery: rupees(150) },
+  { id: "sialkot", name: "Sialkot Bat Works", city: "Sialkot", about: "Cricket bats shaped and pressed in their own workshop.", since: 1994, pattern: "tileSun", delivery: rupees(300) },
+  { id: "kasur", name: "Kasur Khussa Works", city: "Kasur", about: "Leather khussa stitched on wooden lasts.", since: 1996, pattern: "tilePlum", delivery: rupees(300) },
 ];
 
 const sizes = (...stock: number[]) => ["XS", "S", "M", "L", "XL"].map((label, i) => ({ label, stock: stock[i] ?? 0 }));

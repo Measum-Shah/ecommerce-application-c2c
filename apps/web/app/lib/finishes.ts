@@ -1,4 +1,4 @@
-export type Print = "ajrak" | "khes" | "susi" | "phulkari" | "buti" | "plain" | "solid";
+export type Print = "ajrak" | "khes" | "susi" | "phulkari" | "buti" | "plain" | "solid" | "star" | "scallop" | "cube";
 
 export type Finish = {
   name: string;
@@ -30,6 +30,13 @@ export const finishes = {
   willow: { name: "Willow", print: "solid", ground: "#e2c48f", motif: "#b89157", accent: "#c81e3a" },
   clay: { name: "Terracotta", print: "solid", ground: "#b9532f", motif: "#8c3a1d", accent: "#fff0dd" },
   rose: { name: "Rose", print: "solid", ground: "#e79ab0", motif: "#b95876", accent: "#ffffff" },
+  /* Glazed wall tiles. Shops and the platform use these, products don't. */
+  tileSky: { name: "Turquoise star tile", print: "star", ground: "#0f8fa3", motif: "#f4fbff", accent: "#ffb21a" },
+  tileRuby: { name: "Ruby star tile", print: "star", ground: "#b81a45", motif: "#ffe9d2", accent: "#17173a" },
+  tileLeaf: { name: "Green scallop tile", print: "scallop", ground: "#0b7a54", motif: "#d9f2dc", accent: "#ffb21a" },
+  tilePlum: { name: "Plum scallop tile", print: "scallop", ground: "#5b2a86", motif: "#f3d9ff", accent: "#ff8a5c" },
+  tileSun: { name: "Marigold cube tile", print: "cube", ground: "#ffb21a", motif: "#e8590c", accent: "#fff3cf" },
+  tileInk: { name: "Ink cube tile", print: "cube", ground: "#2f55c8", motif: "#17173a", accent: "#bcd2ff" },
 } satisfies Record<string, Finish>;
 
 export type FinishId = keyof typeof finishes;

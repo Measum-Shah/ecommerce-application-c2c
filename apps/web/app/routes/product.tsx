@@ -55,19 +55,23 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
     addToCart({ slug: product.slug, colour, option: option, qty: 1 });
     openParcels();
   };
-  const backdrop = { background: `color-mix(in oklab, ${finishes[colour].ground} 16%, #edf0f7)` };
+  const wall = product.department === "Home" || product.department === "Books" || product.department === "Beauty" ? "wall-sun" : "wall-sea";
 
   return (
     <>
-      <div className="wrap grid gap-x-14 gap-y-8 pt-2 lg:grid-cols-[1.35fr_1fr]">
+      <div className="wrap grid gap-x-14 gap-y-8 pt-8 lg:grid-cols-[1.35fr_1fr]">
         <div className="grid grid-cols-5 content-start gap-3">
-          <div className="col-span-5 grid h-[min(54vh,26rem)] place-items-center p-6 md:h-[min(76vh,46rem)]" style={{ ...backdrop, viewTransitionName: "product-art" }}>
-            <ItemArt shape={product.shape} finish={colour} label={`${product.name} in ${finishes[colour].name}, front`} className="h-full max-h-[42rem] w-full" />
+          <div className={`${wall} col-span-5 flex h-[min(62vh,30rem)] justify-center px-6 pt-8 md:h-[min(80vh,48rem)]`}>
+            <div className="arch shop-light flex h-full w-full max-w-[38rem] items-end justify-center px-6 pb-5 pt-[16%]">
+            <div className="flex h-full min-h-0 w-full items-end justify-center" style={{ viewTransitionName: "product-art" }}>
+            <ItemArt shape={product.shape} finish={colour} label={`${product.name} in ${finishes[colour].name}, front`} className="max-h-full w-auto max-w-full" />
+            </div>
+            </div>
           </div>
-          <div className="col-span-3 h-72 overflow-hidden md:h-[26rem]" style={backdrop}>
+          <div className="col-span-3 h-72 overflow-hidden bg-lamp md:h-[26rem]">
             <ItemArt shape={product.shape} finish={colour} view="detail" label="Close-up" className="size-full" />
           </div>
-          <div className="col-span-2 grid h-60 place-items-center p-4 md:h-80" style={backdrop}>
+          <div className="col-span-2 grid h-60 place-items-center p-4 md:h-80 bg-lamp">
             <ItemArt shape={product.shape} finish={colour} view="back" label="Back" className="size-full" />
           </div>
         </div>
