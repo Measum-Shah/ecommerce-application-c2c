@@ -26,7 +26,7 @@ export function Garment({ shape, fabric, view = "front", hanging = false, label 
   const box = view === "detail" ? "120 150 160 208" : hanging ? "20 -2 360 502" : "20 20 360 480";
   return (
     <svg
-      viewBox={shape === "khussa" ? (view === "detail" ? "190 90 150 130" : "10 40 380 240") : box}
+      viewBox={shape === "khussa" ? (view === "detail" ? "190 90 150 130" : hanging ? "10 -62 380 345" : "10 40 380 240") : box}
       className={className}
       role={label ? "img" : undefined}
       aria-label={label || undefined}
@@ -42,16 +42,23 @@ export function Garment({ shape, fabric, view = "front", hanging = false, label 
           <stop offset="1" stopColor="#0c0c2a" stopOpacity=".34" />
         </linearGradient>
       </defs>
-      {hanging && shape !== "tote" && shape !== "khussa" && <Hanger />}
+      {hanging && <Hanger shape={shape} />}
       <Shape shape={shape} fill={fill} shade={`url(#${id}s)`} trim={cloth.accent} dark={cloth.motif} back={view === "back"} />
     </svg>
   );
 }
 
-function Hanger() {
+/** Clothes get a hanger, bags a hook, and shoes a pair of cords. */
+function Hanger({ shape }: { shape: GarmentShape }) {
+  const d =
+    shape === "khussa"
+      ? "M200 -61L118 158M200 -61L186 104"
+      : shape === "tote"
+        ? "M200 58c14-2 13-16 0-20V16c0-12-9-16-17-14"
+        : "M200 66V34c0-9 13-9 13-20 0-9-9-15-17-13M200 42L128 80M200 42l72 38";
   return (
     <path
-      d="M200 66V34c0-9 13-9 13-20 0-9-9-15-17-13M200 42L128 80M200 42l72 38"
+      d={d}
       fill="none"
       stroke="#9299bd"
       strokeWidth="5"

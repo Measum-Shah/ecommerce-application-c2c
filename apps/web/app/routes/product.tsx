@@ -1,0 +1,172 @@
+import { Star } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { data } from "react-router";
+import { Cloth } from "~/components/fabric";
+import { Garment } from "~/components/garment";
+import { useOpenParcels } from "~/components/parcels";
+import { HangingRail } from "~/components/product-link";
+import { Button, Price } from "~/components/ui";
+import { brand } from "~/lib/brand";
+import { getProduct, getSeller, similarTo } from "~/lib/catalog";
+import { cities, deliveryDays } from "~/lib/delivery";
+import { fabrics } from "~/lib/fabrics";
+import { sampleFit, sampleReviews } from "~/lib/reviews";
+import { addToCart, rememberViewed, useCart } from "~/lib/store";
+import type { Route } from "./+types/product";
+
+export function loader({ params }: Route.LoaderArgs) {
+  const product = getProduct(params.slug);
+  if (!product) throw data(null, { status: 404 });
+  return { product, seller: getSeller(product.sellerId), similar: similarTo(product) };
+}
+
+export const meta: Route.MetaFunction = ({ loaderData }) =>
+  loaderData
+    ? [{ title: `${loaderData.product.name} by ${loaderData.seller.name} | ${brand.name}` }, { name: "description", content: loaderData.product.summary }]
+    : [{ title: `Not found | ${brand.name}` }];
+
+export default function ProductPage({ loaderData }: Route.ComponentProps) {
+  // The key resets colour and size when moving from one product to another.
+  return <Product key={loaderData.product.slug} {...loaderData} />;
+}
+
+function Product({ product, seller, similar }: Route.ComponentProps["loaderData"]) {
+  const [colour, setColour] = useState(product.colours[0]!);
+  const onlySize = product.sizes.length === 1 ? product.sizes[0]!.label : null;
+  const [size, setSize] = useState<string | null>(onlySize);
+  const [needsSize, setNeedsSize] = useState(false);
+  const [city, setCity] = useState("Lahore");
+  const openParcels = useOpenParcels();
+  const cart = useCart();
+  const ids = useId();
+
+  useEffect(() => rememberViewed(product.slug), [product.slug]);
+
+  const stock = product.sizes.find((s) => s.label === size)?.stock ?? 0;
+  const inCart = cart.filter((i) => i.slug === product.slug && i.size === size).reduce((n, i) => n + i.qty, 0);
+  const allTaken = size !== null && inCart >= stock;
+
+  const add = () => {
+    if (!size) {
+      setNeedsSize(true);
+      document.getElementById(`${ids}sizes`)?.scrollIntoView({ block: "center" });
+      return;
+    }
+    addToCart({ slug: product.slug, colour, size, qty: 1 });
+    openParcels();
+  };
+  const wide = product.shape === "khussa";
+  const backdrop = { background: `color-mix(in oklab, ${fabrics[colour].ground} 16%, #edf0f7)` };
+
+  return (
+    <>
+      <div className="wrap grid gap-x-14 gap-y-8 pt-2 lg:grid-cols-[1.35fr_1fr]">
+        <div className="grid grid-cols-5 content-start gap-3">
+          <div className="col-span-5 grid h-[min(54vh,26rem)] place-items-center p-6 md:h-[min(76vh,46rem)]" style={{ ...backdrop, viewTransitionName: "product-art" }}>
+            <Garment shape={product.shape} fabric={colour} label={`${product.name} in ${fabrics[colour].name}, front`} className="h-full max-h-[42rem] w-full" />
+          </div>
+          <div className="col-span-3 h-72 overflow-hidden md:h-[26rem]">
+            <Garment shape={product.shape} fabric={colour} view="detail" label="Close-up of the cloth and stitching" className="size-full scale-[1.7]" />
+          </div>
+          <div className={`col-span-2 grid h-60 place-items-center p-4 md:h-80 ${wide ? "overflow-hidden" : ""}`} style={wide ? undefined : backdrop}>
+            {wide ? <Cloth fabric={colour} scale={2} /> : <Garment shape={product.shape} fabric={colour} view="back" label="Back" className="size-full" />}
+          </div>
+        </div>
+
+        <div className="lg:sticky lg:top-6 lg:self-start">
+          <h1 className="title text-3xl md:text-[2.6rem]">{product.name}</h1>
+          <p className="mt-3 text-muted">Made by {seller.name} in {seller.city}</p>
+          <Price paisa={product.price} was={product.was} className="mt-5 block text-2xl font-semibold" />
+          <p className="mt-5 max-w-[60ch]">{product.summary}</p>
+
+          <fieldset className="mt-7">
+            <legend className="font-semibold">Cloth: <span className="font-normal">{fabrics[colour].name}</span></legend>
+            <div className="mt-3 flex gap-3">
+              {product.colours.map((c) => (
+                <label key={c} className="relative block h-16 w-24 cursor-pointer overflow-hidden border-2 border-transparent has-checked:border-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
+                  <input type="radio" name="colour" checked={c === colour} onChange={() => setColour(c)} className="sr-only" />
+                  <span className="sr-only">{fabrics[c].name}</span>
+                  <Cloth fabric={c} scale={0.7} />
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {!onlySize && (
+            <fieldset id={`${ids}sizes`} className="mt-7" aria-describedby={`${ids}hint`}>
+              <legend className="font-semibold">Size</legend>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.sizes.map((s) => (
+                  <label key={s.label} className="grid h-12 min-w-14 cursor-pointer place-items-center rounded-[3px] border border-muted px-3 font-semibold has-checked:border-text has-checked:bg-text has-checked:text-page has-disabled:cursor-not-allowed has-disabled:border-line has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
+                    <input
+                      type="radio" name="size" disabled={s.stock === 0} checked={s.label === size} className="sr-only"
+                      onChange={() => { setSize(s.label); setNeedsSize(false); }}
+                    />
+                    {s.label}
+                    {s.stock === 0 && <span className="sr-only"> sold out</span>}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <p id={`${ids}hint`} role="status" className={`mt-3 min-h-7 ${needsSize ? "font-semibold text-link" : "text-muted"}`}>
+            {needsSize ? "Choose a size first." : size ? (stock <= 3 ? `Only ${stock} left` : "In stock") : "Crossed-out sizes are sold out."}
+          </p>
+
+          <div className="sticky bottom-0 z-20 -mx-4 mt-4 bg-page px-4 py-3 lg:static lg:m-0 lg:mt-4 lg:p-0">
+            <Button onClick={add} disabled={allTaken} className="w-full text-lg">
+              {allTaken ? "All of these are in your cart" : "Add to cart"}
+            </Button>
+          </div>
+
+          <div className="mt-7 border-t border-line pt-5">
+            <label htmlFor={`${ids}city`} className="font-semibold">Deliver to</label>{" "}
+            <select id={`${ids}city`} value={city} onChange={(e) => setCity(e.target.value)} className="ml-2 h-11 rounded-[3px] border border-line bg-surface px-3">
+              {cities.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <p className="mt-3">Arrives in {deliveryDays(seller, city)}. Delivery costs <Price paisa={seller.delivery} className="text-[0.95rem]" />, and you can pay cash on delivery.</p>
+          </div>
+
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            {product.facts.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 py-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <section aria-labelledby="reviews" className="wrap mt-24 grid gap-12 lg:grid-cols-[1fr_1.35fr]">
+        <div>
+          <h2 id="reviews" className="title text-3xl">What buyers say</h2>
+          <p className="mt-3 text-muted">These are sample reviews. Real ones appear only after a delivered order.</p>
+          {!onlySize && (
+            <dl className="mt-7 max-w-sm space-y-3">
+              {sampleFit.map((f) => (
+                <div key={f.label}>
+                  <div className="flex items-baseline justify-between"><dt>{f.label}</dt><dd className="figures text-sm">{f.share}%</dd></div>
+                  <div aria-hidden="true" className="mt-1 h-2 bg-sunken"><div className="h-full bg-text" style={{ width: `${f.share}%` }} /></div>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        <ul className="divide-y divide-line border-y border-line">
+          {sampleReviews.map((r) => (
+            <li key={r.by} className="py-6">
+              <span className="flex gap-0.5" role="img" aria-label={`${r.rating} out of 5`}>
+                {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={`size-4 ${n <= r.rating ? "fill-offer text-[#b57700]" : "text-line"}`} />)}
+              </span>
+              <p className="mt-2 max-w-[60ch] text-lg">{r.text}</p>
+              <p className="mt-1 text-[0.95rem] text-muted">{r.by}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="similar" className="wrap mt-24">
+        <h2 id="similar" className="title mb-9 text-3xl">Close to this one</h2>
+        <HangingRail products={similar} label="Similar products" />
+      </section>
+    </>
+  );
+}
