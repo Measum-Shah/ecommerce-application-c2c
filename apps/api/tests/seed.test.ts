@@ -19,6 +19,6 @@ test("sample data is complete, consistent and only added once", async () => {
   for (const p of await Product.find()) for (const v of p.variants) {
     const moves = await StockMove.find({ variantId: v._id });
     expect(moves.reduce((n, m) => n + m.available, 0), p.title).toBe(v.available);
-    expect(v.reserved).toBe(0);
+    expect(moves.reduce((n, m) => n + m.reserved, 0), p.title).toBe(v.reserved);
   }
 }, 60_000);

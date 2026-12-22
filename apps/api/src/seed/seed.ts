@@ -1,13 +1,14 @@
-import { together } from "../lib/db-helpers.ts";
+import { op, together } from "../lib/db-helpers.ts";
 import { hashPassword } from "../lib/secrets.ts";
 import { Product } from "../models/product.ts";
 import { nameKey, Shop } from "../models/shop.ts";
 import { User } from "../models/user.ts";
 import { moveStock } from "../services/stock.ts";
 import { products, sellers } from "./catalog.ts";
+import { askReturn, movePart, placeOrder } from "../services/orders.ts";
 import { nextNumber, Order, Part } from "../models/order.ts";
-import { Review } from "../models/talk.ts";
-import { COMMISSION_PERCENT, commissionOn, record, shopAccount } from "../services/ledger.ts";
+import { Activity, Question, Report, Review } from "../models/talk.ts";
+import { COMMISSION_PERCENT, commissionOn, record, shopAccount, shopBalance } from "../services/ledger.ts";
 import shots from "./shots.json" with { type: "json" };
 
 const day = 24 * 60 * 60 * 1000;
@@ -39,6 +40,15 @@ export async function seed() {
     });
   }
   await history([...shops.values()], passwordHash);
+  // Shops pay their commission now and then, so most of it is settled.
+  for (const shop of shops.values()) {
+    const { owes } = await shopBalance(shop._id);
+    const paid = Math.floor((owes * 0.85) / 10_000) * 10_000;
+    if (paid) await together((session) => record(session, { key: `settle:sample-${shop.id}`, kind: "settlement", shopId: shop._id, note: "Commission received, bank transfer 5521", at: new Date(Date.now() - day), lines: [{ account: "cash", debit: paid }, { account: shopAccount(shop._id), credit: paid }] }));
+  }
+  await today();
+  const hopeful = await User.findOne({ email: "buyer6@allkind.test" });
+  await Shop.create({ ownerId: hopeful!._id, name: "Two Wheels", nameKey: nameKey("Two Wheels"), city: "Vehari", about: "Bicycles and bicycle parts, repaired and ready to ride.", status: "pending", delivery: 50_000 });
   await User.create({ name: "Allkind Admin", email: DEMO.admin, passwordHash, role: "admin", emailVerifiedAt: new Date() });
   console.log(`\nAdded sample shops, products and orders. Demo logins, all with the password "${DEMO.password}":\n  ${DEMO.buyer}\n  ${DEMO.seller}\n  ${DEMO.admin}\n`);
   return true;
@@ -112,4 +122,35 @@ async function history(shops: InstanceType<typeof Shop>[], passwordHash: string)
     const written = await Review.create({ productId: product._id, shopId: product.shopId, buyerId: buyers[i % buyers.length]!._id, rating, text }).catch(() => null);
     if (written) await Product.updateOne({ _id: product._id }, { $inc: { ratingSum: rating, ratingCount: 1 } });
   }
+}
+
+/** Work that is waiting right now, made through the same functions the site uses. */
+async function today() {
+  const find = async (slug: string) => (await Product.findOne({ slug }))!;
+  const buyers = await Promise.all([DEMO.buyer, "buyer2@allkind.test", "buyer3@allkind.test"].map((email) => User.findOne({ email })));
+  const buy = async (who: number, cart: [string, number][]) => {
+    const products = await Promise.all(cart.map(([slug]) => find(slug)));
+    const shops = await Shop.find({ _id: op({ $in: products.map((p) => p.shopId) }) });
+    const order = await placeOrder(buyers[who]!, {
+      key: `today-${who}-${cart[0]![0]}`, payment: "cash", address: { name: people[who]![0], phone: "03001234567", city: people[who]![1], street: "House 12, Street 5, Sample Town" },
+      items: products.map((p, i) => ({ productId: p.id as string, optionId: String(p.variants[0]!._id), qty: cart[i]![1] })), expected: products.reduce((n, p, i) => n + p.price * cart[i]![1], 0) + shops.reduce((n, s) => n + s.delivery, 0),
+    });
+    return Part.find({ orderId: order._id }).sort({ number: 1 });
+  };
+  const move = (id: unknown, ...steps: Parameters<typeof movePart>[1][]) => steps.reduce((before, step) => before.then(async () => void (await movePart({ _id: id as string }, step))), Promise.resolve());
+
+  await buy(1, [["desk-lamp", 1], ["alarm-clock", 3]]);
+  const [packed] = await buy(2, [["alarm-clock", 1]]);
+  await move(packed!._id, { to: "packed", by: "seller" });
+  const [arrived] = await buy(0, [["desk-lamp", 1]]);
+  await move(arrived!._id, { to: "packed", by: "seller" }, { to: "shipped", courier: "TCS", tracking: "7790012345", by: "seller" }, { to: "delivered", by: "seller" });
+  await askReturn(buyers[0]!._id, arrived!.id as string, { itemId: String(arrived!.items[0]!._id), qty: 1, reason: "The clamp is too small for my desk." });
+  const [coming] = await buy(0, [["ukulele", 1]]);
+  await move(coming!._id, { to: "packed", by: "seller" }, { to: "shipped", courier: "Leopards", tracking: "LE5520187", by: "seller" });
+
+  const [lamp, jug, ball] = [await find("desk-lamp"), await find("brass-vase"), await find("football")];
+  await Question.create([{ productId: jug._id, shopId: jug.shopId, askerId: buyers[1]!._id, text: "Does it hold water, or is it only for show?" }, { productId: lamp._id, shopId: lamp.shopId, askerId: buyers[2]!._id, text: "Which bulb does it take?", answer: "Any screw-in E27 LED bulb, up to 12 watts.", answeredAt: new Date() }]);
+  await Report.create({ productId: ball._id, reporterId: buyers[2]!._id, reason: "The photo looks newer than the description says." });
+  for (const slug of ["camera", "boombox", "television", "ukulele"]) await Activity.create({ userId: buyers[0]!._id, kind: "view", productId: (await find(slug))._id });
+  await Activity.create([{ userId: buyers[0]!._id, kind: "search", query: "old radio" }, { userId: buyers[0]!._id, kind: "search", query: "kursi" }]);
 }

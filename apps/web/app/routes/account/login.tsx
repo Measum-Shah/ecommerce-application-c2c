@@ -4,11 +4,15 @@ import { api, failed, safeNext, text, whoIs } from "~/lib/api.server";
 import { brand } from "~/lib/brand";
 import type { Route } from "./+types/login";
 
+/** The page opens on dark green, so the menu above it is white. */
+export const handle = { deep: true };
+
 export const meta: Route.MetaFunction = () => [{ title: `Log in | ${brand.name}` }];
 
 export async function loader({ request }: Route.LoaderArgs) {
   if ((await whoIs(request)).user) throw redirect(safeNext(new URL(request.url).searchParams.get("next")));
-  return null;
+  // Sample accounts are only offered while running on someone's own computer.
+  return { demo: process.env.NODE_ENV === "development" };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -19,13 +23,13 @@ export async function action({ request }: Route.ActionArgs) {
   throw redirect(safeNext(form.get("next")), { headers: reply.headers });
 }
 
-export default function Login() {
+export default function Login({ loaderData: { demo } }: Route.ComponentProps) {
   const result = useActionData<typeof action>();
   const [search] = useSearchParams();
   const next = search.get("next") ?? "";
   const needsCode = result?.error.code.startsWith("code_");
   return (
-    <Room colour="#a8cdf8" thing="alarm-clock" title="Good to see you">
+    <Room thing="desk-lamp" title="Good to see you">
       <Form method="post" className="space-y-7">
         <FormNote result={result} />
         <input type="hidden" name="next" value={next} />
@@ -38,6 +42,15 @@ export default function Login() {
         </div>
       </Form>
       <p className="mt-10 text-lg">New here? <Link to={next ? `/join?next=${encodeURIComponent(next)}` : "/join"} className="font-semibold underline underline-offset-4">Join {brand.name}</Link></p>
+      {demo && (
+        <Form method="post" className="mt-12 border-t border-line pt-5">
+          <input type="hidden" name="password" value="allkind-demo" /><input type="hidden" name="next" value={next} />
+          <p className="text-muted">Trying it out? Log in as a sample</p>
+          <div className="mt-2 flex flex-wrap gap-x-6">
+            {["buyer", "seller", "admin"].map((who) => <button key={who} name="email" value={`${who}@allkind.test`} className="min-h-11 text-lg font-semibold underline underline-offset-4">{who}</button>)}
+          </div>
+        </Form>
+      )}
     </Room>
   );
 }
