@@ -1,4 +1,5 @@
 import { Router } from "express";
+import type { InferSchemaType, QueryFilter } from "mongoose";
 import { z } from "zod";
 import { id, op, paisa, pathId } from "../lib/db-helpers.ts";
 import { ApiError } from "../lib/errors.ts";
@@ -64,7 +65,7 @@ desk.get("/today", async (req, res) => {
 
 desk.get("/orders", async (req, res) => {
   const { status, page } = z.object({ status: z.enum(partStatuses).optional(), page: z.coerce.number().int().min(1).default(1) }).parse(req.query);
-  const where: Parameters<typeof Part.countDocuments>[0] = { shopId: req.shop!._id, status: status ?? op({ $ne: "unpaid" }) };
+  const where: QueryFilter<InferSchemaType<typeof Part.schema>> = { shopId: req.shop!._id, status: status ?? op({ $ne: "unpaid" }) };
   const [parts, total, counts] = await Promise.all([Part.find(where).sort({ createdAt: -1 }).skip((page - 1) * 50).limit(50), Part.countDocuments(where), Part.aggregate<{ _id: string; n: number }>([{ $match: { shopId: req.shop!._id } }, { $group: { _id: "$status", n: { $sum: 1 } } }])]);
   const list = await Order.find({ _id: op({ $in: parts.map((p) => p.orderId) }) });
   res.json({ orders: parts.map((p) => { const o = list.find((x) => x._id.equals(p.orderId))!; return { ...showPart(p), to: o.address.name, city: o.address.city }; }), total, counts: Object.fromEntries(counts.map((c) => [c._id, c.n])) });

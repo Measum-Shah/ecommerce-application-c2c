@@ -1,7 +1,3 @@
-import { randomBytes } from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { config } from "../config.ts";
 import { together } from "../lib/db-helpers.ts";
 import { hashPassword } from "../lib/secrets.ts";
 import { Product } from "../models/product.ts";
@@ -16,14 +12,16 @@ import shots from "./shots.json" with { type: "json" };
 
 const day = 24 * 60 * 60 * 1000;
 
+/** Sample accounts, shown on the login page while developing. */
+export const DEMO = { password: "allkind-demo", buyer: "buyer@allkind.test", seller: "seller@allkind.test", admin: "admin@allkind.test" };
+
 /** Fills an empty database with sample shops, so there is something to look at. */
 export async function seed() {
   if (await Shop.exists({})) return false;
-  const password = randomBytes(9).toString("base64url");
-  const passwordHash = await hashPassword(password);
+  const passwordHash = await hashPassword(DEMO.password);
   const shops = new Map<string, InstanceType<typeof Shop>>();
   for (const s of sellers) {
-    const owner = await User.create({ name: s.name, email: `${s.id}@sample.example`, passwordHash, emailVerifiedAt: new Date() });
+    const owner = await User.create({ name: s.name, email: s.id === "goodbones" ? DEMO.seller : `${s.id}@allkind.test`, passwordHash, emailVerifiedAt: new Date() });
     shops.set(s.id, await Shop.create({ ownerId: owner._id, name: s.name, nameKey: nameKey(s.name), city: s.city, about: s.about.charAt(0).toUpperCase() + s.about.slice(1) + ".", delivery: s.delivery, status: "approved", decidedAt: new Date(), sample: true }));
   }
   for (const [i, p] of products.entries()) {
@@ -41,10 +39,8 @@ export async function seed() {
     });
   }
   await history([...shops.values()], passwordHash);
-  const logins = `Sample sellers. All use the password: ${password}\n\n${sellers.map((s) => `${s.name}: ${s.id}@sample.example`).join("\n")}\n`;
-  fs.mkdirSync(config.DATA_DIR, { recursive: true });
-  fs.writeFileSync(path.join(config.DATA_DIR, "sample-logins.txt"), logins);
-  console.log(`\nAdded sample shops and products.\n${logins}`);
+  await User.create({ name: "Allkind Admin", email: DEMO.admin, passwordHash, role: "admin", emailVerifiedAt: new Date() });
+  console.log(`\nAdded sample shops, products and orders. Demo logins, all with the password "${DEMO.password}":\n  ${DEMO.buyer}\n  ${DEMO.seller}\n  ${DEMO.admin}\n`);
   return true;
 }
 
@@ -69,7 +65,7 @@ const remarks: [string, number, string][] = [
 /** A month of sample sales, written straight into the past with matching stock and money records. */
 async function history(shops: InstanceType<typeof Shop>[], passwordHash: string) {
   const roll = dice(7);
-  const buyers = await Promise.all(people.map(([name], i) => User.create({ name, email: `buyer${i + 1}@sample.example`, passwordHash, emailVerifiedAt: new Date() })));
+  const buyers = await Promise.all(people.map(([name], i) => User.create({ name, email: i === 0 ? DEMO.buyer : `buyer${i + 1}@allkind.test`, passwordHash, emailVerifiedAt: new Date() })));
   const goods = (await Product.find({ condition: "New" })).filter((p) => p.variants.reduce((n, v) => n + v.available, 0) >= 5);
   const pairs: Record<string, string> = { "desk-lamp": "alarm-clock", ukulele: "chess-set", boots: "spectacles" };
   for (let ago = 34; ago >= 1; ago--) {

@@ -10,6 +10,7 @@
     "node": ">=22.22.0"
   },
   "scripts": {
+    "predev": "node tools/setup.mjs",
     "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @marketplace/api\" \"npm run dev -w @marketplace/web\"",
     "build": "npm run build -w @marketplace/web",
     "start": "concurrently -k -n api,web \"npm run start -w @marketplace/api\" \"npm run start -w @marketplace/web\"",

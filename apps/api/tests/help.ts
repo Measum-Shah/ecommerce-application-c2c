@@ -6,6 +6,7 @@ import { User } from "../src/models/user.ts";
 export const app = createApp();
 export const PASSWORD = "correct horse battery";
 let n = 0;
+const run = Math.random().toString(36).slice(2, 7);
 
 /** A browser: keeps its own cookies and sends the header the website sends. */
 export const browser = () => request.agent(app).set("x-allkind", "1");
@@ -16,7 +17,7 @@ export const lastMail = (to: string) => mails().filter((m) => m.to === to).at(-1
 export const linkToken = (to: string) => lastMail(to)!.text.match(/#([\w-]+)/)![1]!;
 
 export async function join(name = "Person") {
-  const email = `${name.toLowerCase().replace(/\W/g, "")}${++n}@example.com`;
+  const email = `${name.toLowerCase().replace(/\W/g, "")}${++n}-${run}@example.com`;
   const b = browser();
   const res = await b.post("/auth/join").send({ name, email, password: PASSWORD });
   if (res.status !== 201) throw new Error(JSON.stringify(res.body));
