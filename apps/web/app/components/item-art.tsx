@@ -69,7 +69,7 @@ export function ItemArt({ shape, finish, view = "front", hanging = false, label 
 type Parts = { shape: ItemShape; fill: string; shade: string; trim: string; dark: string; back: boolean };
 
 function Shape({ shape, fill, shade, trim, dark, back }: Parts) {
-  /** Paints one piece of cloth, then its shading. */
+  /** Paints one part, then its shading. */
   const piece = (d: string) => (
     <>
       <path d={d} fill={fill} />
