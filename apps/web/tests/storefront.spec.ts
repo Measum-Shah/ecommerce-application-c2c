@@ -9,7 +9,7 @@ async function visit(page: Page, path: string) {
   return errors;
 }
 
-for (const path of ["/", "/p/indigo-ajrak-kurta", "/p/tan-leather-khussa", "/p/ink-phulkari-tote", "/seller"]) {
+for (const path of ["/", "/p/indigo-ajrak-kurta", "/p/tan-leather-khussa", "/p/used-android-phone", "/p/novel-bundle", "/seller"]) {
   test(`${path} loads cleanly and never scrolls sideways`, async ({ page }) => {
     const errors = await visit(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -21,7 +21,7 @@ test("a buyer picks a size, fills two parcels and keeps them after a reload", as
   await visit(page, "/p/indigo-ajrak-kurta");
   const add = page.getByRole("button", { name: "Add to cart" });
   await add.click();
-  await expect(page.getByText("Choose a size first.")).toBeVisible();
+  await expect(page.getByText("Choose size first.")).toBeVisible();
   await expect(page.getByRole("radio", { name: "XL sold out" })).toBeDisabled();
 
   await page.locator("label", { hasText: /^M$/ }).click();
@@ -48,20 +48,27 @@ test("a buyer picks a size, fills two parcels and keeps them after a reload", as
 });
 
 test("viewed products appear on the home page and can be cleared", async ({ page }) => {
-  await visit(page, "/p/white-buti-kurta");
+  await visit(page, "/p/willow-cricket-bat");
   await visit(page, "/");
   const viewed = page.getByRole("region", { name: "You were looking at" });
-  await expect(viewed.getByRole("link", { name: /White buti kurta/ })).toBeVisible();
+  await expect(viewed.getByRole("link", { name: /Willow cricket bat/ })).toBeVisible();
   await viewed.getByRole("button", { name: "Clear history" }).click();
   await expect(viewed).toBeHidden();
 });
 
-test("bolts open and the rail filters", async ({ page }) => {
+test("lanes open and the stall filters by department", async ({ page }) => {
   await visit(page, "/");
-  await page.getByRole("button", { name: "Open Khes" }).click();
-  await expect(page.getByRole("link", { name: "See the waistcoat" })).toBeVisible();
-  await page.getByRole("button", { name: "Waistcoats" }).click();
-  await expect(page.getByRole("list", { name: "Clothes on the rail" }).getByRole("listitem")).toHaveCount(1);
+  await page.getByRole("button", { name: "Open Electronics" }).click();
+  await expect(page.getByRole("link", { name: "See the headphones" })).toBeVisible();
+  await page.getByRole("button", { name: "Books", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Products on the stall" }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("used products say so and describe their wear", async ({ page }) => {
+  await visit(page, "/p/used-android-phone");
+  await expect(page.getByText("battery holds 91%")).toBeVisible();
+  await page.locator("label", { hasText: /^256 GB$/ }).click();
+  await expect(page.getByText("Only 1 left")).toBeVisible();
 });
 
 test("dark mode is remembered", async ({ page }) => {
@@ -75,7 +82,9 @@ test("a seller packs an order and can undo it", async ({ page }) => {
   await visit(page, "/seller");
   const pack = page.getByRole("button", { name: "Mark as packed" });
   await expect(pack).toBeDisabled();
-  await page.getByRole("checkbox").first().check();
+  await page.getByRole("checkbox").nth(0).check();
+  await expect(pack).toBeDisabled(); // two different items in this order
+  await page.getByRole("checkbox").nth(1).check();
   await pack.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("5 things need you today");
   await page.getByRole("button", { name: "Undo Order 2041 packed" }).click();

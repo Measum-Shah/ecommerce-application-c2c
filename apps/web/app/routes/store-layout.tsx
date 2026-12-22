@@ -24,8 +24,8 @@ export default function StoreLayout() {
         <div className="h-10 overflow-hidden"><Pattern finish="ajrakMadder" scale={0.5} /></div>
         <div className="wrap flex flex-wrap items-end justify-between gap-8 py-14">
           <div>
-            <h2 className="title max-w-xl text-3xl md:text-4xl">Make clothes? Open a shop here.</h2>
-            <p className="mt-4 max-w-lg text-[#c9cce6]">You get your own shop, stock and order tools, and a clear statement of every rupee.</p>
+            <h2 className="title max-w-xl text-3xl md:text-4xl">Have something to sell? Open a shop.</h2>
+            <p className="mt-4 max-w-lg text-[#c9cce6]">Sell one used phone or a thousand new ones. You get stock and order tools, and a clear statement of every rupee.</p>
           </div>
           <Link to="/seller" className={buttonClass("offer")}>See the seller dashboard</Link>
         </div>

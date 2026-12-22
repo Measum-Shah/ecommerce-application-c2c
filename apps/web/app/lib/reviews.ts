@@ -1,7 +1,7 @@
 /** Sample reviews for the design phase, shown with a sample-data notice. */
 export const sampleReviews = [
-  { by: "Sample buyer 1", rating: 5, text: "The cloth is heavier than I expected, in a good way. The colour did not run in the first wash." },
-  { by: "Sample buyer 2", rating: 4, text: "Lovely print. The sleeves are a little long on me, so check the measurements first." },
+  { by: "Sample buyer 1", rating: 5, text: "Better made than I expected at this price. I would order from this shop again." },
+  { by: "Sample buyer 2", rating: 4, text: "Looks great. Check the measurements first, because mine came a little bigger than I pictured." },
   { by: "Sample buyer 3", rating: 5, text: "Packed well and arrived a day early. It looks the same as the picture." },
 ];
 

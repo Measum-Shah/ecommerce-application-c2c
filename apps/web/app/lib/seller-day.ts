@@ -1,3 +1,4 @@
+import type { CartItem } from "./cart";
 import type { FinishId } from "./finishes";
 import { rupees } from "./money";
 
@@ -6,20 +7,20 @@ import { rupees } from "./money";
 type Common = { id: string; due: string; late?: boolean };
 export type Task = Common &
   (
-    | { kind: "pack"; order: string; city: string; pay: "Cash on delivery" | "Paid online"; items: { slug: string; colour: FinishId; size: string; qty: number }[] }
+    | { kind: "pack"; order: string; city: string; pay: "Cash on delivery" | "Paid online"; items: CartItem[] }
     | { kind: "return"; order: string; slug: string; colour: FinishId; reason: string; refund: number }
     | { kind: "question"; slug: string; colour: FinishId; text: string }
-    | { kind: "stock"; slug: string; colour: FinishId; size: string; left: number; soldPerWeek: number }
+    | { kind: "stock"; slug: string; colour: FinishId; option: string; left: number; soldPerWeek: number }
   );
 
 /** Already in the order a seller should deal with them. */
 export const tasks: Task[] = [
-  { id: "t1", kind: "pack", order: "2041", city: "Peshawar", pay: "Cash on delivery", due: "Courier comes at 2 pm", late: true, items: [{ slug: "indigo-ajrak-kurta", colour: "ajrakIndigo", size: "L", qty: 2 }] },
-  { id: "t2", kind: "pack", order: "2043", city: "Lahore", pay: "Paid online", due: "Ship today", items: [{ slug: "madder-ajrak-shawl", colour: "ajrakMadder", size: "One size", qty: 1 }, { slug: "indigo-ajrak-kurta", colour: "ajrakMadder", size: "S", qty: 1 }] },
-  { id: "t3", kind: "stock", slug: "indigo-ajrak-kurta", colour: "ajrakIndigo", size: "M", left: 3, soldPerWeek: 5, due: "Runs out in about 4 days" },
-  { id: "t4", kind: "question", slug: "madder-ajrak-shawl", colour: "ajrakMadder", text: "Is the wool part itchy? It is for my mother.", due: "Asked 3 hours ago" },
-  { id: "t5", kind: "return", order: "2018", slug: "indigo-ajrak-kurta", colour: "ajrakIndigo", reason: "Too long in the sleeves", refund: rupees(4850), due: "Answer by Thursday" },
-  { id: "t6", kind: "pack", order: "2044", city: "Vehari", pay: "Cash on delivery", due: "Ship tomorrow", items: [{ slug: "indigo-ajrak-kurta", colour: "ajrakMadder", size: "XS", qty: 1 }] },
+  { id: "t1", kind: "pack", order: "2041", city: "Peshawar", pay: "Cash on delivery", due: "Courier comes at 2 pm", late: true, items: [{ slug: "phulkari-table-lamp", colour: "phulkariRose", option: "Standard", qty: 1 }, { slug: "rose-hand-wash", colour: "rose", option: "Standard", qty: 2 }] },
+  { id: "t2", kind: "pack", order: "2043", city: "Lahore", pay: "Paid online", due: "Ship today", items: [{ slug: "walnut-dining-chair", colour: "walnut", option: "Standard", qty: 2 }] },
+  { id: "t3", kind: "stock", slug: "clay-handi", colour: "clay", option: "4 litre", left: 5, soldPerWeek: 9, due: "Runs out in about 4 days" },
+  { id: "t4", kind: "question", slug: "walnut-dining-chair", colour: "walnut", text: "Do you have six that match? I need a full set.", due: "Asked 3 hours ago" },
+  { id: "t5", kind: "return", order: "2018", slug: "phulkari-table-lamp", colour: "khesLeaf", reason: "The shade arrived dented", refund: rupees(5200), due: "Answer by Thursday" },
+  { id: "t6", kind: "pack", order: "2044", city: "Vehari", pay: "Cash on delivery", due: "Ship tomorrow", items: [{ slug: "clay-handi", colour: "black", option: "2 litre", qty: 1 }] },
 ];
 
 const daily = [4200, 6500, 3200, 8900, 7400, 12600, 15100, 5300, 6100, 9800, 7200, 10400, 16900, 8400];

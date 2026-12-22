@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
+import { describe } from "~/lib/cart";
 import { getProduct } from "~/lib/catalog";
-import { finishes } from "~/lib/finishes";
 import { formatPrice } from "~/lib/money";
 import type { Task } from "~/lib/seller-day";
 import { ItemArt } from "./item-art";
@@ -22,7 +22,7 @@ export function TaskRow({ task, open, onToggle, onDone }: { task: Task; open: bo
   const count = task.kind === "pack" ? task.items.reduce((n, i) => n + i.qty, 0) : 0;
   const detail =
     task.kind === "pack" ? `${count} ${count === 1 ? "item" : "items"} to ${task.city}`
-    : task.kind === "stock" ? `${product.name}, size ${task.size}, ${task.left} left`
+    : task.kind === "stock" ? `${product.name}, ${task.option}, ${task.left} left`
     : product.name;
 
   return (
@@ -58,11 +58,11 @@ function Work({ task, onDone }: { task: Task; onDone: (result: string) => void }
         <>
           <ul className="space-y-1">
             {task.items.map((item, i) => (
-              <li key={item.slug + item.size}>
+              <li key={item.slug + item.colour + item.option}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3">
                   <input type="checkbox" checked={picked.includes(i)} onChange={() => setPicked((p) => (p.includes(i) ? p.filter((n) => n !== i) : [...p, i]))} className="size-5 accent-[var(--action)]" />
                   <span className={picked.includes(i) ? "text-muted line-through" : ""}>
-                    {item.qty} × {getProduct(item.slug)!.name}, {finishes[item.colour].name}, {item.size === "One size" ? "one size" : `size ${item.size}`}
+                    {item.qty} × 
                   </span>
                 </label>
               </li>

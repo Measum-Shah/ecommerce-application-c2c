@@ -2,20 +2,19 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { Lanes } from "~/components/lanes";
 import { Pattern } from "~/components/pattern";
-import { HangingRail, ProductArt, ProductCaption } from "~/components/product-link";
+import { ProductArt, ProductCaption, Stall } from "~/components/product-link";
 import { brand } from "~/lib/brand";
-import { products, sellers, type Category } from "~/lib/catalog";
+import { departments, products, sellers, type Department } from "~/lib/catalog";
 import { clearViewed, useViewed } from "~/lib/store";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
   { title: `${brand.name}: ${brand.tagline}` },
-  { name: "description", content: "Buy ajrak, phulkari, khes and khussa straight from the workshops in Pakistan that make them." },
+  { name: "description", content: "Buy and sell anything, new or used: electronics, home, fashion, books, sports and more from shops across Pakistan." },
 ];
 
-const shelfGoods = products.filter((p) => p.shape === "khussa" || p.shape === "tote");
-const railGoods = products.filter((p) => !shelfGoods.includes(p));
-const railCategories = [...new Set(railGoods.map((p) => p.category))];
+/** Lines a scrolling row up with the page margin but lets it run off the right edge. */
+const bleed = "pl-[max(clamp(1rem,4vw,3.5rem),calc((100vw-88rem)/2+3.5rem))]";
 
 export default function Home() {
   return (
@@ -24,57 +23,43 @@ export default function Home() {
         <h1 className="title mb-7 mt-3 max-w-[20ch] text-[clamp(2.1rem,5.2vw,4.6rem)] font-bold leading-[1.04] md:mt-6">{brand.tagline}</h1>
       </div>
       <div className="md:wrap"><Lanes /></div>
-      <OnTheRail />
-      <OnTheShelf />
+      <OutToday />
+      <SecondHand />
       <Shops />
       <CarryOn />
     </>
   );
 }
 
-function OnTheRail() {
-  const [category, setCategory] = useState<Category | null>(null);
-  const shown = category ? railGoods.filter((p) => p.category === category) : railGoods;
-  const chip = (active: boolean) =>
-    `min-h-11 rounded-[3px] px-4 font-semibold ${active ? "bg-text text-page" : "hover:bg-sunken"}`;
+function OutToday() {
+  const [department, setDepartment] = useState<Department | null>(null);
+  const shown = department ? products.filter((p) => p.department === department) : products.filter((p) => p.condition === "New");
+  const chip = (active: boolean) => `min-h-11 rounded-[3px] px-4 font-semibold ${active ? "bg-text text-page" : "hover:bg-sunken"}`;
   return (
-    <section aria-labelledby="rail" className="mt-24">
+    <section aria-labelledby="today" className="mt-24">
       <div className="wrap flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <h2 id="rail" className="title text-3xl md:text-4xl">On the rail this week</h2>
-        <div role="group" aria-label="Filter by type" className="flex flex-wrap md:-mr-4">
-          <button type="button" aria-pressed={!category} onClick={() => setCategory(null)} className={chip(!category)}>Everything</button>
-          {railCategories.map((c) => (
-            <button key={c} type="button" aria-pressed={c === category} onClick={() => setCategory(c)} className={chip(c === category)}>{c}</button>
+        <h2 id="today" className="title text-3xl md:text-4xl">Out on the stall today</h2>
+        <div role="group" aria-label="Filter by department" className="flex flex-wrap md:-mr-4">
+          <button type="button" aria-pressed={!department} onClick={() => setDepartment(null)} className={chip(!department)}>Everything new</button>
+          {departments.map((d) => (
+            <button key={d} type="button" aria-pressed={d === department} onClick={() => setDepartment(d)} className={chip(d === department)}>{d}</button>
           ))}
         </div>
       </div>
-      <div className="mt-9 pl-[max(clamp(1rem,4vw,3.5rem),calc((100vw-88rem)/2+3.5rem))]">
-        <HangingRail key={category} products={shown} label="Clothes on the rail" />
-      </div>
+      <div className={`mt-9 ${bleed}`}><Stall key={department} products={shown} label="Products on the stall" /></div>
     </section>
   );
 }
 
-function OnTheShelf() {
+function SecondHand() {
+  const used = products.filter((p) => p.condition === "Used");
   return (
-    <section aria-labelledby="shelf" className="wrap mt-24 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,20rem)_1fr] lg:items-end">
-      <div className="lg:pb-24">
-        <h2 id="shelf" className="title text-3xl md:text-4xl">Leather and canvas</h2>
-        <p className="mt-4 max-w-[36ch] text-muted">Khussa come in men's and women's sizes. They start snug and soften as you wear them.</p>
+    <section aria-labelledby="used" className="wrap mt-24 grid gap-x-12 gap-y-7 lg:grid-cols-[minmax(0,21rem)_1fr] lg:items-end">
+      <div className="lg:pb-32">
+        <h2 id="used" className="title text-3xl md:text-4xl">Still plenty of life left</h2>
+        <p className="mt-4 max-w-[36ch] text-muted">Second-hand things from shops and people. Sellers have to describe the wear before they can list anything as used.</p>
       </div>
-      <ul className="no-scrollbar flex overflow-x-auto">
-        {shelfGoods.map((p) => (
-          <li key={p.slug} className="min-w-[13rem] flex-1">
-            <Link to={`/p/${p.slug}`} viewTransition className="group flex h-full flex-col justify-end">
-              <span className="flex flex-1 items-end px-5 transition-transform duration-300 group-hover:-translate-y-2">
-                <span className="block w-full"><ProductArt product={p} className={p.shape === "tote" ? "mx-auto -mb-5 h-64 w-auto" : "-mb-4 h-auto w-full"} /></span>
-              </span>
-              <span aria-hidden="true" className="block h-3 bg-[#8d7a63]" />
-              <span className="block min-h-24 px-5 pt-4"><ProductCaption product={p} /></span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Stall products={used} label="Used products" />
     </section>
   );
 }
@@ -86,10 +71,10 @@ function Shops() {
       <ul className="mt-8 border-t border-line">
         {sellers.map((s) => (
           <li key={s.id} className="group/shop grid items-center gap-x-8 gap-y-3 border-b border-line py-6 md:grid-cols-[9rem_1.2fr_1fr]">
-            <span className="h-14 w-24 overflow-hidden transition-[width] duration-300 md:h-20 md:group-hover/shop:w-36"><Pattern finish={s.cloth} scale={0.7} /></span>
+            <span className="h-14 w-24 overflow-hidden transition-[width] duration-300 md:h-20 md:group-hover/shop:w-36"><Pattern finish={s.pattern} scale={0.7} /></span>
             <span>
               <span className="title block text-xl md:text-2xl">{s.name}</span>
-              <span className="mt-1 block text-muted">{s.city}, since {s.since}. {s.craft}</span>
+              <span className="mt-1 block text-muted">{s.city}, since {s.since}. {s.about}</span>
             </span>
             <span className="flex flex-wrap gap-x-5 gap-y-1">
               {products.filter((p) => p.sellerId === s.id).slice(0, 3).map((p) => (
@@ -117,7 +102,7 @@ function CarryOn() {
         {viewed.map((p) => (
           <li key={p.slug} className="w-40 shrink-0">
             <Link to={`/p/${p.slug}`} className="group block">
-              <ProductArt product={p} className="h-40 w-full" />
+              <span className="block h-40"><ProductArt product={p} className="h-full w-full" /></span>
               <span className="mt-2 block"><ProductCaption product={p} /></span>
             </Link>
           </li>

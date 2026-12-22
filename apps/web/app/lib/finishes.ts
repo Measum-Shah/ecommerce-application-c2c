@@ -1,4 +1,4 @@
-export type Print = "ajrak" | "khes" | "susi" | "phulkari" | "buti" | "plain";
+export type Print = "ajrak" | "khes" | "susi" | "phulkari" | "buti" | "plain" | "solid";
 
 export type Finish = {
   name: string;
@@ -23,6 +23,13 @@ export const finishes = {
   plainMaroon: { name: "Maroon", print: "plain", ground: "#7c1730", motif: "#641024", accent: "#ffb21a" },
   plainTan: { name: "Tan leather", print: "plain", ground: "#b9733a", motif: "#8f5426", accent: "#ffdf9c" },
   plainInk: { name: "Ink", print: "plain", ground: "#23244f", motif: "#17173a", accent: "#c9d0ee" },
+  black: { name: "Black", print: "solid", ground: "#24252f", motif: "#0f1018", accent: "#ffb21a" },
+  silver: { name: "Silver", print: "solid", ground: "#c9cedd", motif: "#8e95ab", accent: "#c81e3a" },
+  blue: { name: "Blue", print: "solid", ground: "#2f55c8", motif: "#1d3789", accent: "#cfe0ff" },
+  walnut: { name: "Walnut", print: "solid", ground: "#7b4a2b", motif: "#583219", accent: "#c81e3a" },
+  willow: { name: "Willow", print: "solid", ground: "#e2c48f", motif: "#b89157", accent: "#c81e3a" },
+  clay: { name: "Terracotta", print: "solid", ground: "#b9532f", motif: "#8c3a1d", accent: "#fff0dd" },
+  rose: { name: "Rose", print: "solid", ground: "#e79ab0", motif: "#b95876", accent: "#ffffff" },
 } satisfies Record<string, Finish>;
 
 export type FinishId = keyof typeof finishes;

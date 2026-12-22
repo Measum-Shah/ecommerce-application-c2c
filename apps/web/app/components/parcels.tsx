@@ -2,8 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { toParcels, totals, type CartLine } from "~/lib/cart";
-import { finishes } from "~/lib/finishes";
+import { describe, toParcels, totals, type CartLine } from "~/lib/cart";
 import { changeQuantity, useCart } from "~/lib/store";
 import { Pattern } from "./pattern";
 import { ItemArt } from "./item-art";
@@ -47,13 +46,13 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
                   )}
                   {parcels.map(({ seller, lines }) => (
                     <section key={seller.id} aria-label={`Parcel from ${seller.name}`} className="bg-surface">
-                      <div className="h-5 overflow-hidden"><Pattern finish={seller.cloth} scale={0.5} /></div>
+                      <div className="h-5 overflow-hidden"><Pattern finish={seller.pattern} scale={0.5} /></div>
                       <h3 className="px-4 pt-4 font-semibold">
                         {seller.name} <span className="font-normal text-muted">from {seller.city}</span>
                       </h3>
                       <ul className="divide-y divide-line px-4">
                         {lines.map((line) => (
-                          <Line key={line.slug + line.colour + line.size} line={line} onOpen={close} />
+                          <Line key={line.slug + line.colour + line.option} line={line} onOpen={close} />
                         ))}
                       </ul>
                       <p className="flex justify-between border-t border-dashed border-line px-4 py-3 text-[0.95rem]">
@@ -86,7 +85,7 @@ function Line({ line, onOpen }: { line: CartLine; onOpen: () => void }) {
       <ItemArt shape={product.shape} finish={line.colour} className="h-24 w-20 shrink-0" />
       <div className="min-w-0 flex-1">
         <Link to={`/p/${product.slug}`} onClick={onOpen} className="font-semibold underline-offset-4 hover:underline">{product.name}</Link>
-        <p className="text-[0.95rem] text-muted">{finishes[line.colour].name}, {line.size === "One size" ? "one size" : `size ${line.size}`}</p>
+        <p className="text-[0.95rem] text-muted">{describe(line)}</p>
         <div className="mt-2 flex items-center justify-between gap-3">
           <div className="flex items-center border border-line">
             <button type="button" className={step} onClick={() => changeQuantity(line, qty - 1)} aria-label={qty === 1 ? `Remove ${product.name}` : `One fewer ${product.name}`}>

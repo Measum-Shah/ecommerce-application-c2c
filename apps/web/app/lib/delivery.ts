@@ -3,7 +3,7 @@ import type { Seller } from "./catalog";
 export const cities = ["Karachi", "Lahore", "Islamabad", "Multan", "Faisalabad", "Peshawar", "Quetta", "Vehari"];
 
 const province: Record<string, string> = {
-  Hala: "Sindh", Karachi: "Sindh", Lahore: "Punjab", Multan: "Punjab", Kasur: "Punjab", Faisalabad: "Punjab",
+  Hala: "Sindh", Karachi: "Sindh", Lahore: "Punjab", Multan: "Punjab", Kasur: "Punjab", Sialkot: "Punjab", Faisalabad: "Punjab",
   Vehari: "Punjab", Islamabad: "Capital", Peshawar: "KP", Quetta: "Balochistan",
 };
 

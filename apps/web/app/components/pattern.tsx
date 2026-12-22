@@ -1,10 +1,10 @@
 import { useId } from "react";
 import { finishes, type Finish, type FinishId } from "~/lib/finishes";
 
-/** Repeating textile pattern. Every motif is drawn for this project. */
+/** Repeating print. Every motif is drawn for this project. */
 export function PatternFill({ id, finish, scale = 1 }: { id: string; finish: Finish; scale?: number }) {
   const { print, ground: g, motif: m, accent: a } = finish;
-  const size = { ajrak: 80, khes: 32, susi: 36, phulkari: 48, buti: 44, plain: 12 }[print];
+  const size = { ajrak: 80, khes: 32, susi: 36, phulkari: 48, buti: 44, plain: 12, solid: 12 }[print];
   return (
     <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
       <rect width={size} height={size} fill={g} />
@@ -80,7 +80,7 @@ function Ajrak({ m, a, g }: { m: string; a: string; g: string }) {
   );
 }
 
-/** A flat piece of cloth that fills its parent. */
+/** A flat patterned surface that fills its parent. */
 export function Pattern({ finish, scale = 1, className = "" }: { finish: FinishId; scale?: number; className?: string }) {
   const id = useId();
   return (

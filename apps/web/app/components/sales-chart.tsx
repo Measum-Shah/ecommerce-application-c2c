@@ -35,7 +35,7 @@ export function SalesChart({ days }: { days: Day[] }) {
             <rect x={LEFT + i * slot} y={TOP} width={slot} height={H - TOP} fill="transparent" />
             <rect x={LEFT + i * slot + 3} y={y(d.amount)} width={slot - 6} height={H - BOTTOM - y(d.amount)} fill={i === (picked ?? best) ? "var(--action)" : "var(--text)"} />
             {(i % 3 === 0 || i === days.length - 1) && i !== days.length - 2 && (
-              <text x={LEFT + i * slot + slot / 2} y={H - 8} textAnchor="middle" fontSize="13" fill="var(--muted)">{d.short}</text>
+              <text x={i === days.length - 1 ? W : LEFT + i * slot + slot / 2} y={H - 8} textAnchor={i === days.length - 1 ? "end" : "middle"} fontSize="13" fill="var(--muted)">{d.short}</text>
             )}
           </g>
         ))}

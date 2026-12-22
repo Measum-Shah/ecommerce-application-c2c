@@ -46,7 +46,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
           setQuery(e.target.value);
           setOpen(true);
         }}
-        placeholder="Try kurta, khussa or chadar"
+        placeholder="Search phones, lamps, kitaben..."
         className="h-12 w-full rounded-[3px] border border-line bg-surface pl-12 pr-4 placeholder:text-muted"
       />
       <p role="status" className="sr-only">{show ? `${results.length} products found` : ""}</p>
@@ -65,7 +65,7 @@ export function SearchBox({ className = "" }: { className?: string }) {
               ))}
             </ul>
           ) : (
-            <p className="px-2 py-3">Nothing matches “{query.trim()}”. Try one word, such as shawl or joota.</p>
+            <p className="px-2 py-3">Nothing matches “{query.trim()}”. Try one word, such as lamp or joota.</p>
           )}
         </div>
       )}

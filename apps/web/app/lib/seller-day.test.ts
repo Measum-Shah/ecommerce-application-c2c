@@ -3,8 +3,8 @@ import { rupees } from "./money";
 import { sales, statement } from "./seller-day";
 
 test("a statement always adds back up to sales", () => {
-  const s = statement(sales.reduce((n, d) => n + d.amount, 0), rupees(4850), 10);
-  expect(s).toEqual({ gross: 12200000, refunds: 485000, commission: 1171500, payout: 10543500 });
+  const s = statement(sales.reduce((n, d) => n + d.amount, 0), rupees(5200), 10);
+  expect(s).toEqual({ gross: 12200000, refunds: 520000, commission: 1168000, payout: 10512000 });
   expect(s.payout + s.commission + s.refunds).toBe(s.gross);
 });
 

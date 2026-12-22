@@ -2,8 +2,21 @@ import { useId } from "react";
 import { finishes, type FinishId } from "~/lib/finishes";
 import { PatternFill } from "./pattern";
 
-export type ItemShape = "kurta" | "angrakha" | "shawl" | "waistcoat" | "shalwar" | "khussa" | "tote";
+export type ItemShape =
+  | "kurta" | "angrakha" | "shawl" | "waistcoat" | "shalwar" | "khussa" | "tote"
+  | "phone" | "headphones" | "lamp" | "pot" | "chair" | "books" | "bat" | "bottle";
 export type ItemView = "front" | "back" | "detail";
+
+/** x, y, width, height of each drawing. Standing goods are cropped tight so they sit on a shelf. */
+const boxes: Record<ItemShape, [number, number, number, number]> = {
+  kurta: [20, 40, 360, 450], angrakha: [20, 40, 360, 450], shawl: [60, 60, 290, 420], waistcoat: [70, 50, 260, 390],
+  shalwar: [40, 60, 320, 410], khussa: [20, 84, 366, 192], tote: [58, 48, 284, 420],
+  phone: [124, 84, 152, 322], headphones: [76, 96, 248, 262], lamp: [96, 50, 208, 402], pot: [64, 118, 272, 272],
+  chair: [84, 40, 232, 424], books: [66, 212, 268, 190], bat: [150, 12, 100, 476], bottle: [142, 96, 116, 316],
+};
+
+const hangs: ItemShape[] = ["kurta", "angrakha", "shawl", "waistcoat", "shalwar"];
+export const canHang = (shape: ItemShape) => hangs.includes(shape);
 
 type Props = {
   shape: ItemShape;
@@ -21,19 +34,20 @@ type Props = {
  */
 export function ItemArt({ shape, finish, view = "front", hanging = false, label = "", className = "" }: Props) {
   const id = useId();
-  const cloth = finishes[finish];
-  const fill = `url(#${id}c)`;
-  const box = view === "detail" ? "120 150 160 208" : hanging ? "20 -2 360 502" : "20 20 360 480";
+  const look = finishes[finish];
+  const [x, y, w, h] = boxes[shape];
+  const box = view === "detail" ? [x + w * 0.3, y + h * 0.24, w * 0.42, h * 0.42] : hanging ? [20, -2, 360, 502] : [x, y, w, h];
   return (
     <svg
-      viewBox={shape === "khussa" ? (view === "detail" ? "190 90 150 130" : hanging ? "10 -62 380 345" : "10 40 380 240") : box}
+      viewBox={box.join(" ")}
+      preserveAspectRatio={view === "detail" ? "xMidYMid slice" : undefined}
       className={className}
       role={label ? "img" : undefined}
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
     >
       <defs>
-        <PatternFill id={`${id}c`} finish={cloth} scale={0.62} />
+        <PatternFill id={`${id}c`} finish={look} scale={0.62} />
         <linearGradient id={`${id}s`} x1="0" x2="1">
           <stop offset="0" stopColor="#0c0c2a" stopOpacity=".34" />
           <stop offset=".22" stopColor="#0c0c2a" stopOpacity="0" />
@@ -42,28 +56,11 @@ export function ItemArt({ shape, finish, view = "front", hanging = false, label 
           <stop offset="1" stopColor="#0c0c2a" stopOpacity=".34" />
         </linearGradient>
       </defs>
-      {hanging && <Hanger shape={shape} />}
-      <Shape shape={shape} fill={fill} shade={`url(#${id}s)`} trim={cloth.accent} dark={cloth.motif} back={view === "back"} />
+      {hanging && (
+        <path d="M200 66V34c0-9 13-9 13-20 0-9-9-15-17-13M200 42L128 80M200 42l72 38" fill="none" stroke="#9299bd" strokeWidth="5" strokeLinecap="round" />
+      )}
+      <Shape shape={shape} fill={`url(#${id}c)`} shade={`url(#${id}s)`} trim={look.accent} dark={look.motif} back={view === "back"} />
     </svg>
-  );
-}
-
-/** Clothes get a hanger, bags a hook, and shoes a pair of cords. */
-function Hanger({ shape }: { shape: ItemShape }) {
-  const d =
-    shape === "khussa"
-      ? "M200 -61L118 158M200 -61L186 104"
-      : shape === "tote"
-        ? "M200 58c14-2 13-16 0-20V16c0-12-9-16-17-14"
-        : "M200 66V34c0-9 13-9 13-20 0-9-9-15-17-13M200 42L128 80M200 42l72 38";
-  return (
-    <path
-      d={d}
-      fill="none"
-      stroke="#9299bd"
-      strokeWidth="5"
-      strokeLinecap="round"
-    />
   );
 }
 
@@ -191,6 +188,118 @@ function Shape({ shape, fill, shade, trim, dark, back }: Parts) {
           <path d="M83 212Q200 226 317 212" fill="none" stroke={trim} strokeWidth="9" />
           <path d="M138 206v44M262 206v44" stroke={trim} strokeWidth="13" />
           <path d="M112 270Q104 360 108 446M292 280Q298 360 292 446" {...fold} />
+        </g>
+      );
+    case "phone": {
+      const body = "M152 88H248Q272 88 272 112V378Q272 402 248 402H152Q128 402 128 378V112Q128 88 152 88Z";
+      return back ? (
+        <g>
+          {piece(body)}
+          <rect x="142" y="104" width="62" height="92" rx="18" fill={dark} />
+          {[128, 170].map((cy) => <g key={cy}><circle cx="173" cy={cy} r="17" fill="#0c0c18" /><circle cx="173" cy={cy} r="8" fill="#33406e" /><circle cx="169" cy={cy - 4} r="2.6" fill="#fff" /></g>)}
+          <circle cx="220" cy="122" r="6" fill="#fff4cf" />
+        </g>
+      ) : (
+        <g>
+          {piece(body)}
+          <rect x="137" y="97" width="126" height="296" rx="16" fill="#17173a" />
+          <circle cx="200" cy="286" r="56" fill="#c81e3a" />
+          <path d="M137 300Q200 250 263 312V377Q263 393 247 393H153Q137 393 137 377Z" fill="#ffb21a" />
+          <path d="M137 340Q196 300 263 352V377Q263 393 247 393H153Q137 393 137 377Z" fill="#0b7a54" />
+          <circle cx="200" cy="111" r="5" fill="#050510" />
+          <path d="M168 158h64M178 174h44" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
+        </g>
+      );
+    }
+    case "headphones":
+      return (
+        <g>
+          <path d="M104 262Q92 108 200 108T296 262" fill="none" stroke={dark} strokeWidth="20" />
+          <path d="M126 176Q146 122 200 122T274 176" fill="none" stroke={trim} strokeWidth="9" strokeLinecap="round" />
+          <path d="M118 236Q152 236 152 262V326Q152 350 118 350Z" fill="#17173a" />
+          <path d="M282 236Q248 236 248 262V326Q248 350 282 350Z" fill="#17173a" />
+          {piece("M122 230Q80 236 80 292T122 354Z")}
+          {piece("M278 230Q320 236 320 292T278 354Z")}
+          <circle cx="100" cy="292" r="7" fill={trim} /><circle cx="300" cy="292" r="7" fill={trim} />
+        </g>
+      );
+    case "lamp":
+      return (
+        <g>
+          <path d="M194 232h12v150h-12z" fill="#8d7a63" />
+          <path d="M200 262Q246 270 236 316T214 384H186Q172 360 164 316T200 262Z" fill="#17173a" />
+          <path d="M176 316Q200 330 226 312" fill="none" stroke="#ffb21a" strokeWidth="7" />
+          <path d="M150 384H250Q262 384 264 400V448H136V400Q138 384 150 384Z" fill="#8d7a63" />
+          <path d="M136 430H264V448H136Z" fill="#6d5c48" />
+          {piece("M146 56H254L300 240Q200 262 100 240Z")}
+          <path d="M147 62H253M103 230Q200 252 297 230" fill="none" stroke={trim} strokeWidth="9" />
+        </g>
+      );
+    case "pot":
+      return (
+        <g>
+          {piece("M112 212Q68 252 74 306 82 386 200 386T326 306Q332 252 288 212Z")}
+          <path d="M80 280Q200 312 320 280M78 304Q200 338 322 304" fill="none" stroke={trim} strokeWidth="6" />
+          <path d="M98 296l14 9-14 9M150 306l14 9-14 9M204 309l14 9-14 9M258 302l14 9-14 9" fill="none" stroke={trim} strokeWidth="5" />
+          {piece("M100 190H300Q308 212 288 218H112Q92 212 100 190Z")}
+          {piece("M118 190Q130 150 200 148T282 190Z")}
+          <path d="M186 150Q180 122 200 122T214 150Z" fill={dark} />
+        </g>
+      );
+    case "chair":
+      return (
+        <g>
+          <path d="M100 48h20l4 208h-20zM300 48h-20l-4 208h20z" fill={dark} />
+          <path d="M112 66H288V96H112zM114 184H286V204H114z" fill={dark} />
+          {[140, 172, 204, 236].map((sx) => <path key={sx} d={`M${sx} 96h20v90h-20z`} fill={fill} />)}
+          <path d="M120 292L112 460H94L100 292zM280 292L288 460H306L300 292zM148 292l-4 120h-14l2-120zM252 292l4 120h14l-2-120z" fill={dark} />
+          <path d="M104 366H296V378H104z" fill={fill} />
+          {piece("M104 250H296L312 292H88Z")}
+          <path d="M88 292H312V306H88Z" fill={dark} />
+          <path d="M112 240H288Q298 240 300 256L304 276H96L100 256Q102 240 112 240Z" fill={trim} />
+        </g>
+      );
+    case "books":
+      return (
+        <g>
+          {[
+            { bx: 74, by: 356, bw: 252, bh: 42, c: "#17173a" },
+            { bx: 88, by: 312, bw: 226, bh: 44, c: fill },
+            { bx: 78, by: 276, bw: 232, bh: 36, c: "#c81e3a" },
+            { bx: 100, by: 246, bw: 206, bh: 30, c: "#ffb21a" },
+            { bx: 90, by: 216, bw: 200, bh: 30, c: "#0b7a54" },
+          ].map(({ bx, by, bw, bh, c }) => (
+            <g key={by}>
+              <path d={`M${bx} ${by}h${bw}v${bh}h${-bw}q-10 ${-bh / 2} 0 ${-bh}z`} fill={c} />
+              {back ? (
+                <path d={`M${bx + 8} ${by + 5}h${bw - 8}v${bh - 10}h${8 - bw}z`} fill="#f3eddc" />
+              ) : (
+                <path d={`M${bx + 24} ${by}v${bh}M${bx + bw - 20} ${by}v${bh}M${bx + 60} ${by + bh / 2}h${bw * 0.42}`} stroke="#fff" strokeOpacity=".8" strokeWidth="4" />
+              )}
+            </g>
+          ))}
+        </g>
+      );
+    case "bat":
+      return (
+        <g>
+          <path d="M191 16h18l3 134h-24z" fill={trim} />
+          <path d="M190 34h20M190 54h20M189 74h22M189 94h22M188 114h24M188 134h24" stroke="#0c0c2a" strokeOpacity=".4" strokeWidth="4" />
+          {piece("M188 146h24q32 18 32 44v262q-2 32-44 32t-44-32V190q0-26 32-44z")}
+          <path d="M176 200v262M192 176v300M208 176v300M225 200v262" stroke={dark} strokeWidth="2" opacity=".6" />
+          {back ? <path d="M200 170v300" stroke={dark} strokeWidth="14" /> : (
+            <><path d="M158 226h84v74h-84z" fill="#c81e3a" /><path d="M200 236l8 18 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#fff" /></>
+          )}
+        </g>
+      );
+    case "bottle":
+      return (
+        <g>
+          <path d="M194 128h12v40h-12zM162 100h50q8 0 8 9v22h-26v-13h-32z" fill={dark} />
+          <path d="M176 156h48v26h-48z" fill={dark} />
+          {piece("M176 178h48q30 14 30 44v170q0 16-16 16h-76q-16 0-16-16V222q0-30 30-44z")}
+          <path d="M146 258h108v104H146z" fill={trim} />
+          {!back && <g fill={dark}><path d="M200 274c10 9 10 21 0 31-10-10-10-22 0-31z" /><path d="M172 292c14-1 23 6 26 18-14 0-23-6-26-18zM228 292c-14-1-23 6-26 18 14 0 23-6 26-18z" /><path d="M170 326h60v5h-60zM180 340h40v5h-40z" /></g>}
         </g>
       );
   }

@@ -4,7 +4,7 @@ import { data } from "react-router";
 import { Pattern } from "~/components/pattern";
 import { ItemArt } from "~/components/item-art";
 import { useOpenParcels } from "~/components/parcels";
-import { HangingRail } from "~/components/product-link";
+import { Stall } from "~/components/product-link";
 import { Button, Price } from "~/components/ui";
 import { brand } from "~/lib/brand";
 import { getProduct, getSeller, similarTo } from "~/lib/catalog";
@@ -32,9 +32,9 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
 
 function Product({ product, seller, similar }: Route.ComponentProps["loaderData"]) {
   const [colour, setColour] = useState(product.colours[0]!);
-  const onlySize = product.sizes.length === 1 ? product.sizes[0]!.label : null;
-  const [size, setSize] = useState<string | null>(onlySize);
-  const [needsSize, setNeedsSize] = useState(false);
+  const onlyOption = product.optionName ? null : product.options[0]!.label;
+  const [option, setOption] = useState<string | null>(onlyOption);
+  const [needsOption, setNeedsOption] = useState(false);
   const [city, setCity] = useState("Lahore");
   const openParcels = useOpenParcels();
   const cart = useCart();
@@ -42,20 +42,19 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
 
   useEffect(() => rememberViewed(product.slug), [product.slug]);
 
-  const stock = product.sizes.find((s) => s.label === size)?.stock ?? 0;
-  const inCart = cart.filter((i) => i.slug === product.slug && i.size === size).reduce((n, i) => n + i.qty, 0);
-  const allTaken = size !== null && inCart >= stock;
+  const stock = product.options.find((s) => s.label === option)?.stock ?? 0;
+  const inCart = cart.filter((i) => i.slug === product.slug && i.option === option).reduce((n, i) => n + i.qty, 0);
+  const allTaken = option !== null && inCart >= stock;
 
   const add = () => {
-    if (!size) {
-      setNeedsSize(true);
+    if (!option) {
+      setNeedsOption(true);
       document.getElementById(`${ids}sizes`)?.scrollIntoView({ block: "center" });
       return;
     }
-    addToCart({ slug: product.slug, colour, size, qty: 1 });
+    addToCart({ slug: product.slug, colour, option: option, qty: 1 });
     openParcels();
   };
-  const wide = product.shape === "khussa";
   const backdrop = { background: `color-mix(in oklab, ${finishes[colour].ground} 16%, #edf0f7)` };
 
   return (
@@ -65,42 +64,45 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
           <div className="col-span-5 grid h-[min(54vh,26rem)] place-items-center p-6 md:h-[min(76vh,46rem)]" style={{ ...backdrop, viewTransitionName: "product-art" }}>
             <ItemArt shape={product.shape} finish={colour} label={`${product.name} in ${finishes[colour].name}, front`} className="h-full max-h-[42rem] w-full" />
           </div>
-          <div className="col-span-3 h-72 overflow-hidden md:h-[26rem]">
-            <ItemArt shape={product.shape} finish={colour} view="detail" label="Close-up of the cloth and stitching" className="size-full scale-[1.7]" />
+          <div className="col-span-3 h-72 overflow-hidden md:h-[26rem]" style={backdrop}>
+            <ItemArt shape={product.shape} finish={colour} view="detail" label="Close-up" className="size-full" />
           </div>
-          <div className={`col-span-2 grid h-60 place-items-center p-4 md:h-80 ${wide ? "overflow-hidden" : ""}`} style={wide ? undefined : backdrop}>
-            {wide ? <Pattern finish={colour} scale={2} /> : <ItemArt shape={product.shape} finish={colour} view="back" label="Back" className="size-full" />}
+          <div className="col-span-2 grid h-60 place-items-center p-4 md:h-80" style={backdrop}>
+            <ItemArt shape={product.shape} finish={colour} view="back" label="Back" className="size-full" />
           </div>
         </div>
 
         <div className="lg:sticky lg:top-6 lg:self-start">
           <h1 className="title text-3xl md:text-[2.6rem]">{product.name}</h1>
-          <p className="mt-3 text-muted">Made by {seller.name} in {seller.city}</p>
+          <p className="mt-3 text-muted">Sold by {seller.name} in {seller.city}</p>
           <Price paisa={product.price} was={product.was} className="mt-5 block text-2xl font-semibold" />
           <p className="mt-5 max-w-[60ch]">{product.summary}</p>
+          {product.wear && <p className="mt-4 border-l-4 border-offer pl-4"><strong className="font-semibold">Used.</strong> {product.wear}</p>}
 
-          <fieldset className="mt-7">
-            <legend className="font-semibold">Pattern: <span className="font-normal">{finishes[colour].name}</span></legend>
-            <div className="mt-3 flex gap-3">
-              {product.colours.map((c) => (
-                <label key={c} className="relative block h-16 w-24 cursor-pointer overflow-hidden border-2 border-transparent has-checked:border-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
-                  <input type="radio" name="colour" checked={c === colour} onChange={() => setColour(c)} className="sr-only" />
-                  <span className="sr-only">{finishes[c].name}</span>
-                  <Pattern finish={c} scale={0.7} />
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {product.colours.length > 1 && (
+            <fieldset className="mt-7">
+              <legend className="font-semibold">Pattern: <span className="font-normal">{finishes[colour].name}</span></legend>
+              <div className="mt-3 flex gap-3">
+                {product.colours.map((c) => (
+                  <label key={c} className="relative block h-16 w-24 cursor-pointer overflow-hidden border-2 border-transparent has-checked:border-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
+                    <input type="radio" name="colour" checked={c === colour} onChange={() => setColour(c)} className="sr-only" />
+                    <span className="sr-only">{finishes[c].name}</span>
+                    <Pattern finish={c} scale={0.7} />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
-          {!onlySize && (
+          {!onlyOption && (
             <fieldset id={`${ids}sizes`} className="mt-7" aria-describedby={`${ids}hint`}>
-              <legend className="font-semibold">Size</legend>
+              <legend className="font-semibold">{product.optionName}</legend>
               <div className="mt-3 flex flex-wrap gap-2">
-                {product.sizes.map((s) => (
+                {product.options.map((s) => (
                   <label key={s.label} className="relative grid h-12 min-w-14 cursor-pointer place-items-center rounded-[3px] border border-muted px-3 font-semibold has-checked:border-text has-checked:bg-text has-checked:text-page has-disabled:cursor-not-allowed has-disabled:border-line has-disabled:text-muted has-disabled:line-through has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-offer">
                     <input
-                      type="radio" name="size" disabled={s.stock === 0} checked={s.label === size} className="sr-only"
-                      onChange={() => { setSize(s.label); setNeedsSize(false); }}
+                      type="radio" name="option" disabled={s.stock === 0} checked={s.label === option} className="sr-only"
+                      onChange={() => { setOption(s.label); setNeedsOption(false); }}
                     />
                     {s.label}
                     {s.stock === 0 && <span className="sr-only"> sold out</span>}
@@ -109,8 +111,8 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
               </div>
             </fieldset>
           )}
-          <p id={`${ids}hint`} role="status" className={`mt-3 min-h-7 ${needsSize ? "font-semibold text-link" : "text-muted"}`}>
-            {needsSize ? "Choose a size first." : size ? (stock <= 3 ? `Only ${stock} left` : "In stock") : "Crossed-out sizes are sold out."}
+          <p id={`${ids}hint`} role="status" className={`mt-3 min-h-7 ${needsOption ? "font-semibold text-link" : "text-muted"}`}>
+            {needsOption ? `Choose ${product.optionName?.toLowerCase()} first.` : option ? (stock <= 3 ? `Only ${stock} left` : "In stock") : product.options.some((o) => o.stock === 0) ? "Crossed-out choices are sold out." : ""}
           </p>
 
           <div className="sticky bottom-0 z-20 -mx-4 mt-4 bg-page px-4 py-3 lg:static lg:m-0 lg:mt-4 lg:p-0">
@@ -139,7 +141,7 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
         <div>
           <h2 id="reviews" className="title text-3xl">What buyers say</h2>
           <p className="mt-3 text-muted">These are sample reviews. Real ones appear only after a delivered order.</p>
-          {!onlySize && (
+          {product.shape === "kurta" || product.shape === "khussa" ? (
             <dl className="mt-7 max-w-sm space-y-3">
               {sampleFit.map((f) => (
                 <div key={f.label}>
@@ -148,7 +150,7 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
                 </div>
               ))}
             </dl>
-          )}
+          ) : null}
         </div>
         <ul className="divide-y divide-line border-y border-line">
           {sampleReviews.map((r) => (
@@ -165,7 +167,7 @@ function Product({ product, seller, similar }: Route.ComponentProps["loaderData"
 
       <section aria-labelledby="similar" className="wrap mt-24">
         <h2 id="similar" className="title mb-9 text-3xl">Close to this one</h2>
-        <HangingRail products={similar} label="Similar products" />
+        <Stall products={similar} label="Similar products" />
       </section>
     </>
   );

@@ -1,4 +1,4 @@
-import { BookOpenText, ChartNoAxesColumn, House, Layers, Package, Shirt, Store } from "lucide-react";
+import { BookOpenText, ChartNoAxesColumn, House, Layers, Package, Store, Tag } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { Pattern } from "~/components/pattern";
@@ -16,15 +16,16 @@ export const meta: Route.MetaFunction = () => [{ title: `Today | ${brand.name} f
 
 const later = [
   { name: "Orders", icon: Package },
-  { name: "Products", icon: Shirt },
+  { name: "Products", icon: Tag },
   { name: "Stock", icon: Layers },
   { name: "Accounts", icon: BookOpenText },
   { name: "Insights", icon: ChartNoAxesColumn },
 ];
 
-const seller = getSeller("soomro");
+const seller = getSeller("nayaghar");
 const gross = sales.reduce((n, d) => n + d.amount, 0);
-const money = statement(gross, rupees(4850), 10);
+const refunds = rupees(5200);
+const money = statement(gross, refunds, 10);
 
 export default function SellerToday() {
   const [open, setOpen] = useState<string | null>(tasks[0]!.id);
@@ -39,7 +40,7 @@ export default function SellerToday() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
       <aside className="flex flex-col bg-ink text-white lg:sticky lg:top-0 lg:h-screen">
-        <div className="hidden h-24 overflow-hidden lg:block"><Pattern finish={seller.cloth} scale={0.8} /></div>
+        <div className="hidden h-24 overflow-hidden lg:block"><Pattern finish={seller.pattern} scale={0.8} /></div>
         <div className="flex items-center gap-3 px-5 py-4 lg:block lg:pt-6">
           <p className="title text-lg leading-snug">{seller.name}</p>
           <p className="hidden text-[0.95rem] text-[#c9cce6] lg:mt-1 lg:block">{seller.city}</p>
@@ -101,7 +102,7 @@ export default function SellerToday() {
             </section>
 
             <section aria-labelledby="statement" className="bg-surface">
-              <div className="h-4 overflow-hidden"><Pattern finish={seller.cloth} scale={0.4} /></div>
+              <div className="h-4 overflow-hidden"><Pattern finish={seller.pattern} scale={0.4} /></div>
               <div className="p-5 md:p-7">
                 <h2 id="statement" className="title text-xl">What you're owed</h2>
                 <dl className="mt-5 space-y-2.5">
