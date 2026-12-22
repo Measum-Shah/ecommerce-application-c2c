@@ -4,6 +4,8 @@ const schema = new Schema(
   {
     shopId: { type: Schema.Types.ObjectId, ref: "Shop", required: true, index: true },
     file: { type: String, required: true, unique: true },
+    /** Names of the version with the background removed, once it exists. */
+    cutFile: String,
     width: { type: Number, required: true },
     height: { type: Number, required: true },
   },

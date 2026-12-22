@@ -1,32 +1,19 @@
-import { rupees } from "./money";
-import shots from "./shots.json";
 
-/*
- * Sample catalog for the design phase. Screens only use the functions at the
- * bottom of this file, so the API can replace the data without touching them.
- */
+/* Sample shops and products for development and demonstrations. */
+
+const rupees = (amount: number) => Math.round(amount * 100);
 
 export type Seller = { id: string; name: string; city: string; about: string; delivery: number };
 
 export const departments = ["Electronics", "Home", "Play", "Wear", "Tools", "Books"] as const;
 export type Department = (typeof departments)[number];
 
-/** Studio backdrop for each department. All are light enough for black text. */
-export const backdrops: Record<Department, string> = {
-  Electronics: "#ff6a2b",
-  Home: "#a8cdf8",
-  Play: "#ffd21f",
-  Wear: "#f7b3d2",
-  Tools: "#a994ff",
-  Books: "#8fdcb9",
-};
 
-export type Shot = keyof typeof shots;
 export type Option = { label: string; stock: number };
 
 export type Product = {
   /** Also the file name of its picture and 3D model. */
-  slug: Shot;
+  slug: string;
   name: string;
   department: Department;
   condition: "New" | "Used";
@@ -176,33 +163,3 @@ export const products: Product[] = [
     terms: "vase peetal decor pot second hand purana",
   },
 ];
-
-export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
-
-export function getSeller(id: string): Seller {
-  const seller = sellers.find((s) => s.id === id);
-  if (!seller) throw new Error(`Unknown seller: ${id}`);
-  return seller;
-}
-
-/** Every word typed must appear somewhere in the product. */
-export function searchProducts(query: string, limit = 6) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
-  return products
-    .filter((p) => {
-      const text = `${p.name} ${p.department} ${p.condition} ${p.terms} ${getSeller(p.sellerId).name}`.toLowerCase();
-      return words.every((w) => text.includes(w));
-    })
-    .slice(0, limit);
-}
-
-/** Simple stand-in until embeddings arrive in phase 6. */
-export function similarTo(product: Product, limit = 4) {
-  const score = (p: Product) =>
-    (p.department === product.department ? 3 : 0) + (p.sellerId === product.sellerId ? 2 : 0) + (p.condition === product.condition ? 1 : 0);
-  return products
-    .filter((p) => p.slug !== product.slug)
-    .sort((a, b) => score(b) - score(a))
-    .slice(0, limit);
-}

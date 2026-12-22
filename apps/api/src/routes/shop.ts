@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { ApiError } from "../lib/errors.ts";
+import { paisa } from "../lib/db-helpers.ts";
 import { screen } from "../lib/policy.ts";
 import { needShop, needVerified } from "../middleware/auth.ts";
 import { Audit } from "../models/audit.ts";
@@ -14,6 +15,7 @@ const details = z.object({
   name: z.string("Name your shop.").trim().min(2, "Use at least 2 characters.").max(40, "Use at most 40 characters."),
   city: z.string("Enter your city.").trim().min(2, "Enter your city.").max(60, "Use at most 60 characters."),
   about: z.string("Say what you sell.").trim().min(10, "Say a little more, at least 10 characters.").max(300, "Use at most 300 characters."),
+  delivery: paisa.max(1_000_000, "Keep delivery under Rs 10,000.").optional(),
   logo: z.string().max(100).optional(),
 });
 

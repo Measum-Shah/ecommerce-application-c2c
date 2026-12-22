@@ -6,7 +6,9 @@ import { ApiError, handleErrors, notFound } from "./lib/errors.ts";
 import { readUser } from "./middleware/auth.ts";
 import { admin } from "./routes/admin.ts";
 import { auth } from "./routes/auth.ts";
+import { catalog } from "./routes/catalog.ts";
 import { photos } from "./routes/photos.ts";
+import { products } from "./routes/products.ts";
 import { shop } from "./routes/shop.ts";
 
 export function createApp() {
@@ -32,6 +34,8 @@ export function createApp() {
 
   app.use(readUser);
   app.use("/auth", auth);
+  app.use("/catalog", catalog);
+  app.use("/shop/products", products);
   app.use("/shop", shop);
   app.use("/photos", photos);
   app.use("/admin", admin);

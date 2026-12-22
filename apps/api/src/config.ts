@@ -22,6 +22,8 @@ const schema = z.object({
   MAIL_FILE: z.string().optional(),
   UPLOAD_DIR: z.string().default(path.resolve(import.meta.dirname, "../.data/uploads")),
   DATA_DIR: z.string().default(path.resolve(import.meta.dirname, "../.data")),
+  /** "1" adds sample shops to an empty database. On by default in development. */
+  SEED: z.enum(["0", "1"]).default(process.env.NODE_ENV === undefined || process.env.NODE_ENV === "development" ? "1" : "0"),
   /** Wrong passwords allowed for one email address in 15 minutes. */
   LOGIN_ATTEMPTS: z.coerce.number().int().default(8),
 });
