@@ -10,6 +10,8 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   /** Port of the local development database. */
   LOCAL_DB_PORT: z.coerce.number().int().default(27027),
+  /** The AI service. Leave empty to switch smart features off. */
+  AI_URL: z.string().default("http://127.0.0.1:4001"),
   API_PORT: z.coerce.number().int().default(4000),
   /** Left empty in development, the API starts its own MongoDB and keeps the data in `.data`. */
   MONGODB_URI: z.string().optional(),

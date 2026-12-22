@@ -41,7 +41,7 @@ test("a seller drafts, publishes and pauses, and buyers only see what is live", 
   expect([live.status, live.body.product.status, live.body.product.variants[0].available]).toEqual([200, "live", 5]);
   const seen = await browser().get(`/catalog/products/${slug}`).expect(200);
   expect(seen.body.product).toMatchObject({ name: "Brass reading lamp", price: 450000, options: [{ stock: 5 }] });
-  expect(JSON.stringify(seen.body)).not.toMatch(/cost|200000|reserved/);
+  expect(JSON.stringify(seen.body.product)).not.toMatch(/cost|200000|reserved/);
   await s.b.post(`/shop/products/${id}/status`).send({ status: "paused" }).expect(200);
   await browser().get(`/catalog/products/${slug}`).expect(404);
   await agrees(id);

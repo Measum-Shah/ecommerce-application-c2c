@@ -7,9 +7,9 @@ import { needShop } from "../middleware/auth.ts";
 import { Expense } from "../models/ledger.ts";
 import { Order, Part, partStatuses, Return } from "../models/order.ts";
 import { Product } from "../models/product.ts";
-import { StockMove } from "../models/stock.ts";
 import { Question } from "../models/talk.ts";
 import { toCsv } from "../services/csv.ts";
+import { forecast, orderUpTo } from "../services/forecast.ts";
 import { RETURN_DAYS, shopBalance } from "../services/ledger.ts";
 import { answerReturn, completeReturn, inspect, movePart } from "../services/orders.ts";
 import { report, salesByDay } from "../services/reports.ts";
@@ -20,20 +20,14 @@ export const desk = Router();
 desk.use(needShop);
 const DAY = 86_400_000;
 
-/** Units sold per week for each option, from the last four weeks. */
-export async function weeklySales(shopId: unknown) {
-  const rows = await StockMove.aggregate<{ _id: unknown; units: number }>([{ $match: { shopId, kind: "shipped", at: { $gt: new Date(Date.now() - 28 * DAY) } } }, { $group: { _id: "$variantId", units: { $sum: { $multiply: ["$reserved", -1] } } } }]);
-  return new Map(rows.map((r) => [String(r._id), r.units / 4]));
-}
-
 desk.get("/today", async (req, res) => {
   const shopId = req.shop!._id;
-  const [parts, returns, questions, products, weekly, sales, money, balance] = await Promise.all([
+  const [parts, returns, questions, products, rates, sales, money, balance] = await Promise.all([
     Part.find({ shopId, $or: [{ status: "placed" }, { status: "packed" }, { toInspect: true }] }).sort({ createdAt: 1 }).limit(50),
     Return.find({ shopId, status: op({ $in: ["asked", "accepted"] }) }).sort({ createdAt: 1 }).limit(50),
     Question.find({ shopId, answer: op({ $exists: false }) }).sort({ createdAt: 1 }).limit(50),
     Product.find({ shopId, status: "live" }),
-    weeklySales(shopId), salesByDay(shopId, 14), report(shopId, new Date(Date.now() - 14 * DAY), new Date()), shopBalance(shopId),
+    forecast(shopId), salesByDay(shopId, 14), report(shopId, new Date(Date.now() - 14 * DAY), new Date()), shopBalance(shopId),
   ]);
   const [ordersFor, returnParts] = await Promise.all([Order.find({ _id: op({ $in: parts.map((p) => p.orderId) }) }), Part.find({ _id: op({ $in: returns.map((r) => r.partId) }) })]);
   const hoursOld = (d: Date) => Math.round((Date.now() - +d) / 3_600_000);
@@ -55,10 +49,10 @@ desk.get("/today", async (req, res) => {
     const p = pictures.find((x) => x._id.equals(q.productId));
     if (p) tasks.push({ id: `question-${q.id}`, kind: "question", questionId: q.id, title: p.title, small: p.photos[0]?.small ?? null, text: q.text, due: age(q.createdAt), late: hoursOld(q.createdAt) >= 24 });
   }
-  const low = products.flatMap((p) => p.variants.map((v) => ({ p, v, week: weekly.get(String(v._id)) ?? 0 }))).filter((x) => x.week > 0 && x.v.available / (x.week / 7) < 7).sort((a, b) => a.v.available / a.week - b.v.available / b.week).slice(0, 10);
-  for (const { p, v, week } of low) {
-    const days = Math.floor(v.available / (week / 7));
-    tasks.push({ id: `stock-${String(v._id)}`, kind: "stock", productId: p.id, variantId: String(v._id), title: p.title, option: p.optionName ? `${p.optionName} ${v.label}` : null, small: p.photos[0]?.small ?? null, left: v.available, perWeek: Math.round(week * 10) / 10, due: v.available === 0 ? "Sold out" : days < 1 ? "Gone today" : `${days} ${days === 1 ? "day" : "days"} left`, late: v.available === 0 });
+  const low = products.flatMap((p) => p.variants.map((v) => ({ p, v, rate: rates.get(String(v._id)) ?? 0 }))).filter((x) => x.rate > 0.05 && x.v.available / x.rate < 7).sort((a, b) => a.v.available / a.rate - b.v.available / b.rate).slice(0, 10);
+  for (const { p, v, rate } of low) {
+    const days = Math.floor(v.available / rate);
+    tasks.push({ id: `stock-${String(v._id)}`, kind: "stock", productId: p.id, variantId: String(v._id), title: p.title, option: p.optionName ? `${p.optionName} ${v.label}` : null, small: p.photos[0]?.small ?? null, left: v.available, perWeek: Math.round(rate * 70) / 10, suggest: orderUpTo(rate, v.available), due: v.available === 0 ? "Sold out" : days < 1 ? "Gone today" : `${days} ${days === 1 ? "day" : "days"} left`, late: v.available === 0 });
   }
   res.json({ tasks, sales, money, balance });
 });

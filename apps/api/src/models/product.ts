@@ -51,13 +51,19 @@ const schema = new Schema(
     sold: { type: Number, default: 0 },
     text: { type: String, default: "" },
     grams: { type: [String], select: false },
+    /** Numbers from the AI service: what the words mean and what the first picture shows. */
+    vectors: { type: new Schema({ text: [Number], image: [Number], imageOf: String, at: Date }, { _id: false }), select: false },
+    /** Changed since the AI service last read it. */
+    toRead: { type: Boolean, default: true },
   },
   { timestamps: true },
 );
 schema.index({ visible: 1, department: 1, createdAt: -1 });
 schema.index({ grams: 1 });
+schema.index({ toRead: 1 });
 
 schema.pre("save", function () {
+  if (this.isModified(["title", "department", "summary", "tags", "photos"])) this.toRead = true;
   if (!this.isModified(["title", "department", "condition", "summary", "tags", "facts"])) return;
   this.text = [this.title, this.department, this.condition, ...this.tags, this.summary, ...this.facts.map((f) => `${f.name} ${f.value}`)].join(" ");
   this.grams = gramsOf(this.text);
@@ -67,6 +73,9 @@ export const Product = model("Product", schema);
 export type ProductDoc = HydratedDocument<InferSchemaType<typeof schema>>;
 
 export const newSlug = (title: string) => `${plainText(title).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50) || "item"}-${randomBytes(3).toString("hex")}`;
+
+/** Fills in the seller details that buyers see. */
+export const withShop = { path: "shopId", select: "name city delivery" };
 
 type SellerBit = { _id: unknown; name: string; city: string; delivery: number };
 

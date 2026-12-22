@@ -2,14 +2,14 @@ import { model, Schema } from "mongoose";
 
 const ref = (name: string) => ({ type: Schema.Types.ObjectId, ref: name, required: true }) as const;
 
-const review = new Schema({ productId: { ...ref("Product"), index: true }, shopId: ref("Shop"), buyerId: ref("User"), rating: { type: Number, required: true, min: 1, max: 5 }, text: { type: String, default: "" }, /** From the sentiment model, -1 to 1. */ mood: Number }, { timestamps: true });
+const review = new Schema({ productId: { ...ref("Product"), index: true }, shopId: ref("Shop"), buyerId: ref("User"), rating: { type: Number, required: true, min: 1, max: 5 }, text: { type: String, default: "" }, /** What it praises and complains about, worked out by the AI service. */ themes: [new Schema({ word: String, good: Boolean }, { _id: false })], read: { type: Boolean, default: false } }, { timestamps: true });
 review.index({ productId: 1, buyerId: 1 }, { unique: true });
 export const Review = model("Review", review);
 
 const question = new Schema({ productId: { ...ref("Product"), index: true }, shopId: { ...ref("Shop"), index: true }, askerId: ref("User"), text: { type: String, required: true }, answer: String, answeredAt: Date }, { timestamps: true });
 export const Question = model("Question", question);
 
-const report = new Schema({ productId: ref("Product"), reporterId: ref("User"), reason: { type: String, required: true }, open: { type: Boolean, default: true, index: true } }, { timestamps: true });
+const report = new Schema({ productId: ref("Product"), /** Left out when the system noticed something itself. */ reporterId: { type: Schema.Types.ObjectId, ref: "User" }, automatic: Boolean, reason: { type: String, required: true }, open: { type: Boolean, default: true, index: true } }, { timestamps: true });
 report.index({ productId: 1, reporterId: 1 }, { unique: true });
 export const Report = model("Report", report);
 

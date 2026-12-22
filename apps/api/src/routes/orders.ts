@@ -35,14 +35,14 @@ async function full(order: OrderDoc) {
   return {
     id: order.id as string, number: order.number, total: order.total, payment: order.payment, paid: order.paid, payBy: order.payBy?.toISOString() ?? null, address: order.address, createdAt: order.createdAt.toISOString(),
     parts: parts.map((p) => ({ ...showPart(p), shop: shops.find((s) => s._id.equals(p.shopId))!.name, returns: returns.filter((r) => r.partId.equals(p._id)).map(showReturn), canReturn: p.status === "delivered" && +p.deliveredAt! > Date.now() - RETURN_DAYS * 86_400_000 })),
-    reviewed: reviews.map((r) => String(r.productId)),
+    reviewed: reviews.map((r) => String(r.productId)), testPayments: !isProduction,
   };
 }
 
 orders.get("/", async (req, res) => {
   const list = await Order.find({ buyerId: req.user!._id }).sort({ createdAt: -1 }).limit(100);
   const parts = await Part.find({ orderId: op({ $in: list.map((o) => o._id) }) });
-  res.json({ orders: list.map((o) => ({ number: o.number, total: o.total, createdAt: o.createdAt.toISOString(), parts: parts.filter((p) => p.orderId.equals(o._id)).map(showPart) })), address: req.user!.address ?? null });
+  res.json({ orders: list.map((o) => ({ number: o.number, total: o.total, createdAt: o.createdAt.toISOString(), parts: parts.filter((p) => p.orderId.equals(o._id)).map(showPart) })), address: req.user!.address ?? null, testPayments: !isProduction });
 });
 
 orders.post("/", needVerified, async (req, res) => {

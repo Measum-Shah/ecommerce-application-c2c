@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
+import fs from "node:fs/promises";
 import express, { Router } from "express";
+import sharp from "sharp";
 import { Types } from "mongoose";
 import { z } from "zod";
 import { id, isId, op, paisa, pathId, together } from "../lib/db-helpers.ts";
@@ -11,7 +14,9 @@ import { StockMove } from "../models/stock.ts";
 import { OWE_LIMIT, shopBalance } from "../services/ledger.ts";
 import { parseCsv } from "../services/csv.ts";
 import { moveStock } from "../services/stock.ts";
-import { smallName } from "./photos.ts";
+import { cutOut } from "../services/ai.ts";
+import { ideasFor } from "../services/ideas.ts";
+import { place, smallName } from "./photos.ts";
 import { mustBeAllowed } from "./shop.ts";
 
 /** A seller's own products. Everything here is limited to `req.shop`. */
@@ -44,15 +49,19 @@ const input = z
   });
 type Input = z.infer<typeof input>;
 
+const shownPhoto = (p: InstanceType<typeof Photo>) => {
+  const shown = p.cutFile ?? p.file;
+  return { file: p.file, src: `/files/${shown}`, small: `/files/${smallName(shown)}`, width: p.cutFile ? p.cutWidth! : p.width, height: p.cutFile ? p.cutHeight! : p.height, cut: Boolean(p.cutFile) };
+};
+
 async function findPhotos(shop: ShopDoc, files: string[], known: ProductDoc["photos"] | [] = []) {
   const mine = await Photo.find({ shopId: shop._id, file: op({ $in: files }) });
   return files.map((file) => {
-    const kept = known.find((k) => k.file === file);
-    if (kept) return kept;
     const p = mine.find((x) => x.file === file);
+    const kept = known.find((k) => k.file === file);
+    if (kept && !p) return kept;
     if (!p) throw new ApiError(422, "invalid", "Check the marked fields.", { photos: "One of the pictures is missing. Upload it again." });
-    const shown = p.cutFile ?? p.file;
-    return { file: p.file, src: `/files/${shown}`, small: `/files/${smallName(shown)}`, width: p.width, height: p.height, cut: Boolean(p.cutFile) };
+    return shownPhoto(p);
   });
 }
 
@@ -106,6 +115,41 @@ products.post("/", async (req, res) => {
     return product._id;
   });
   res.status(201).json({ product: showOwnProduct((await Product.findById(made))!) });
+});
+
+const photoFile = z.string().max(100).optional();
+const myPhoto = async (shop: ShopDoc, file: string | undefined) => (file ? Photo.findOne({ shopId: shop._id, file }) : null);
+
+/** Ideas for a half-written listing: department, search words and a price range. */
+products.post("/suggest", async (req, res) => {
+  const input = z.object({ title: z.string().trim().min(3, "Name the product first.").max(80), summary: z.string().trim().max(1000).default(""), file: photoFile, condition: z.enum(["New", "Used"]).default("New"), department: z.enum(departments).optional() }).parse(req.body);
+  const photo = await myPhoto(req.shop!, input.file);
+  res.json(await ideasFor({ ...input, picture: photo ? await fs.readFile(place(photo.file)).catch(() => null) : null }));
+});
+
+/** Removes a picture's background, or brings it back. */
+products.post("/cut", async (req, res) => {
+  const { file, undo } = z.object({ file: z.string().max(100), undo: z.boolean().default(false) }).parse(req.body);
+  const photo = await myPhoto(req.shop!, file);
+  if (!photo) throw new ApiError(404, "not_found", "There is no such picture in your shop.");
+  if (undo) {
+    const old = photo.cutFile;
+    photo.cutFile = undefined;
+    await photo.save();
+    if (old && !(await Product.exists({ "photos.src": `/files/${old}` }))) await Promise.all([old, smallName(old)].map((f) => fs.rm(place(f), { force: true })));
+  } else if (!photo.cutFile) {
+    const cut = await cutOut(await fs.readFile(place(photo.file)));
+    if (!cut) throw new ApiError(503, "resting", "This isn't available right now. You can still use the picture as it is.");
+    // Empty edges go too, so the thing itself fills the frame.
+    const trimmed = await sharp(cut).trim({ threshold: 8 }).toBuffer({ resolveWithObject: true }).catch(() => null);
+    if (!trimmed || trimmed.info.width < 40 || trimmed.info.height < 40) throw new ApiError(422, "no_object", "We couldn't find the edges of anything in this picture. Try one with a plainer background.");
+    const name = `${randomUUID()}.webp`;
+    const large = await sharp(trimmed.data).webp({ quality: 86, alphaQuality: 90 }).toBuffer();
+    await Promise.all([fs.writeFile(place(name), large), sharp(trimmed.data).resize(420, 420, { fit: "inside", withoutEnlargement: true }).webp({ quality: 82 }).toFile(place(smallName(name)))]);
+    photo.set({ cutFile: name, cutWidth: trimmed.info.width, cutHeight: trimmed.info.height });
+    await photo.save();
+  }
+  res.json({ photo: shownPhoto(photo) });
 });
 
 /** Turns a spreadsheet into drafts. Bad rows are reported and skipped, good rows are saved. */

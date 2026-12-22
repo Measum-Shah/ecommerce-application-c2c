@@ -11,9 +11,9 @@
   },
   "scripts": {
     "predev": "node tools/setup.mjs",
-    "dev": "concurrently -k -n api,web -c yellow,cyan \"npm run dev -w @marketplace/api\" \"npm run dev -w @marketplace/web\"",
+    "dev": "concurrently -k -n api,web,ai -c yellow,cyan,magenta \"npm run dev -w @marketplace/api\" \"npm run dev -w @marketplace/web\" \"npm run dev -w @marketplace/ai\"",
     "build": "npm run build -w @marketplace/web",
-    "start": "concurrently -k -n api,web \"npm run start -w @marketplace/api\" \"npm run start -w @marketplace/web\"",
+    "start": "concurrently -k -n api,web,ai \"npm run start -w @marketplace/api\" \"npm run start -w @marketplace/web\" \"npm run start -w @marketplace/ai\"",
     "admin": "npm run admin -w @marketplace/api --",
     "typecheck": "npm run typecheck --workspaces",
     "test": "npm run test --workspaces",
