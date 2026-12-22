@@ -24,14 +24,25 @@ async function alreadyRunning() {
   }
 }
 
+/** A MongoDB already installed on Windows, newest first. It saves a download of almost 1 GB. */
+function installedMongo() {
+  const folder = path.join(process.env.ProgramFiles ?? "C:\\Program Files", "MongoDB", "Server");
+  if (process.platform !== "win32" || !fs.existsSync(folder)) return undefined;
+  const versions = fs.readdirSync(folder).filter((v) => parseInt(v) >= 6).sort((a, b) => parseFloat(b) - parseFloat(a));
+  return versions.map((v) => path.join(folder, v, "bin", "mongod.exe")).find((file) => fs.existsSync(file));
+}
+
 /** Development database. A one-member replica set, because transactions need one. */
 async function startLocal() {
   if (await alreadyRunning()) return LOCAL;
-  const { MongoMemoryReplSet } = await import("mongodb-memory-server");
+  const { MongoMemoryReplSet } = await import("mongodb-memory-server-core");
   const dbPath = path.join(config.DATA_DIR, "mongo");
   fs.mkdirSync(dbPath, { recursive: true });
-  console.log("Starting a local MongoDB. The first start downloads it, which can take a few minutes.");
+  const systemBinary = process.env.MONGOMS_SYSTEM_BINARY ?? installedMongo();
+  if (systemBinary) process.env.MONGOMS_SYSTEM_BINARY_VERSION_CHECK ??= "false";
+  console.log(systemBinary ? `Starting a local database with ${systemBinary}` : "Starting a local MongoDB. The first start downloads it, which can take a few minutes.");
   const server = await MongoMemoryReplSet.create({
+    binary: { systemBinary },
     replSet: { name: "allkind", storageEngine: "wiredTiger" },
     instanceOpts: [{ port: config.LOCAL_DB_PORT, dbPath, storageEngine: "wiredTiger" }],
   });
