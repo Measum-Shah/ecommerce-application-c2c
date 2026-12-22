@@ -14,18 +14,18 @@ export async function loader({ request }: Route.LoaderArgs) {
 export default function StoreLayout({ loaderData: { name } }: Route.ComponentProps) {
   // On wide product pages the menu sits over the buying panel, which follows the theme.
   const overPanel = useLocation().pathname.startsWith("/p/");
-  const item = "flex min-h-11 items-center rounded-full px-2.5 font-semibold hover:bg-ink/10 md:px-4";
+  const item = "flex min-h-11 items-center whitespace-nowrap rounded-full px-2 text-[0.95rem] font-semibold md:text-[1.0625rem] hover:bg-ink/10 md:px-4";
   return (
     <ParcelsProvider>
       <a href="#main" className="sr-only z-[60] bg-ink p-4 font-semibold text-white focus:not-sr-only focus:absolute">Skip to content</a>
       {/* Every store page opens on a coloured backdrop, so the header is always ink on colour. */}
       <header className="wrap absolute inset-x-0 top-0 z-30 flex items-center justify-between py-4 text-ink">
-        <Link to="/" className="wide text-[1.7rem] md:text-[2rem]">{brand.name}</Link>
+        <Link to="/" className="wide text-[1.4rem] md:text-[2rem]">{brand.name}</Link>
         <nav aria-label="Main" className={`-mr-3 flex items-center ${overPanel ? "lg:text-text" : ""}`}>
           <SearchButton className={item} />
           <Link to="/seller" className={item}>Sell</Link>
           <CartButton className={item} />
-          <Link to={name ? "/account" : "/login"} className={item}>{name ? <><span className="sr-only">Your account, </span><span className="block max-w-24 truncate">{name}</span></> : "Log in"}</Link>
+          <Link to={name ? "/account" : "/login"} className={item}>{name ? <><span className="sr-only">Your account, </span><span className="block max-w-16 truncate md:max-w-28">{name}</span></> : "Log in"}</Link>
           <ThemeToggle className="hover:bg-ink/10 max-md:hidden" />
         </nav>
       </header>

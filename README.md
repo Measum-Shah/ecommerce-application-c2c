@@ -11,7 +11,23 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 for the shop and http://localhost:5173/seller for the seller dashboard.
+Open http://localhost:5173. MongoDB doesn't need to be installed: the API downloads and runs its own copy the first time, and keeps the data in `apps/api/.data`.
+
+Emails aren't really sent in development. Their text, with the links, is printed in the terminal.
+
+### Make yourself an admin
+
+Join on the website, then run this in a second terminal while the site is running:
+
+```bash
+npm run admin -- you@example.com
+```
+
+Log in again and open http://localhost:5173/admin. An admin account can't also own a shop.
+
+### Settings
+
+Copy `.env.example` to `.env` to use your own MongoDB, a real email server or other addresses. In production, `MONGODB_URI` and `SMTP_URL` are required.
 
 ## Check it
 
@@ -34,18 +50,20 @@ npm run test:e2e
 | `apps/web/app/lib` | Catalog, cart, money and seller logic, with tests |
 | `apps/web/app/app.css` | Colours, typefaces and motion |
 | `apps/web/app/lib/brand.ts` | Platform name and tagline |
-| `apps/api` | Express API and database, added in phase 2 |
+| `apps/api/src/routes` | API: accounts, shops, photos and admin |
+| `apps/api/src/lib/policy.ts` | Items that can't be sold |
+| `apps/web/app/routes/account`, `seller` | Login, account and seller pages |
 
 ## Progress
 
 - [x] Phase 1: design system, home, product and seller Today screens
-- [ ] Phase 2: Express API, MongoDB, accounts, roles and uploads
+- [x] Phase 2: Express API, MongoDB, accounts, roles and uploads
 - [ ] Phase 3: seller onboarding, products and stock
 - [ ] Phase 4: search, checkout, split orders and returns
 - [ ] Phase 5: ledger, payouts and admin
 - [ ] Phase 6: AI features, without an LLM API
-- [ ] Phase 7: security review and launch
+- [ ] Phase 7: two-factor login for admins, security review and launch
 
 The sample products are 3D scans from [Poly Haven](https://polyhaven.com), released as CC0. The pictures were rendered for this project from those scans.
 
-Phase 1 uses sample data from `apps/web/app/lib`. Nothing is saved on a server yet.
+Accounts, shops and pictures are saved in the database. Products, orders and sales are still sample data from `apps/web/app/lib`.
