@@ -85,7 +85,7 @@ export function Flight() {
   return (
     <section ref={track} aria-label="Fly through everything" className="relative motion-reduce:!h-svh" style={{ height: `${(journey * PACE + 1) * 100}svh` }}>
       <div ref={stage} className="sticky top-0 h-svh overflow-hidden text-ink" style={{ backgroundColor: backdropAt(0) }}>
-        <h1 ref={title} className="wide absolute inset-x-0 bottom-[6.5rem] origin-[50%_20%] px-[clamp(1rem,3.2vw,3.5rem)] text-[min(13.4vw,24svh)] md:text-[min(10.2vw,24svh)] md:bottom-20">
+        <h1 ref={title} className="wide absolute inset-x-0 bottom-[6.5rem] origin-[50%_20%] px-[clamp(1rem,3.2vw,3.5rem)] text-[min(12.2vw,24svh)] md:text-[min(10.2vw,24svh)] md:bottom-20">
           <span className="block">Anything</span> <span className="block">from anyone</span>
         </h1>
         {signs.map((s, i) => {

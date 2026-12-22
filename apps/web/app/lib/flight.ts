@@ -14,7 +14,7 @@ const GAP = 0.75;
 
 /** Hand-placed openers, so the first screen is composed rather than calculated. */
 const openers: [number, number, number, number][] = [
-  [0.52, -0.3, 1, 0.68],
+  [0.52, -0.38, 1, 0.63],
   [-0.78, -0.5, 1.4, 0.72],
   [-0.12, -0.95, 1.9, 0.6],
 ];

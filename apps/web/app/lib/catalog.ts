@@ -198,7 +198,7 @@ export function searchProducts(query: string, limit = 6) {
 }
 
 /** Simple stand-in until embeddings arrive in phase 6. */
-export function similarTo(product: Product, limit = 5) {
+export function similarTo(product: Product, limit = 4) {
   const score = (p: Product) =>
     (p.department === product.department ? 3 : 0) + (p.sellerId === product.sellerId ? 2 : 0) + (p.condition === product.condition ? 1 : 0);
   return products
