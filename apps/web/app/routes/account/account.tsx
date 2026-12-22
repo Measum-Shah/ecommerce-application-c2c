@@ -1,0 +1,101 @@
+import { data, Form, Link, useActionData } from "react-router";
+import { Field, FormNote, Submit } from "~/components/form";
+import { Thing } from "~/components/thing";
+import { api, needUser, text, type Problem } from "~/lib/api.server";
+import { brand } from "~/lib/brand";
+import { clearViewed, useViewed } from "~/lib/store";
+import type { Route } from "./+types/account";
+
+export const meta: Route.MetaFunction = () => [{ title: `Your account | ${brand.name}` }];
+
+export const loader = ({ request }: Route.LoaderArgs) => needUser(request);
+
+export async function action({ request }: Route.ActionArgs) {
+  await needUser(request);
+  const form = await request.formData();
+  const task = text(form, "do");
+  const done = (message: string) => data({ task, message, error: undefined, values: {} });
+  const fail = (reply: { status: number; error: Problem }) => data({ task, message: undefined, error: reply.error, values: {} }, { status: reply.status });
+
+  if (task === "name") {
+    const reply = await api(request, "/auth/me", { method: "PATCH", body: { name: text(form, "name") } });
+    return reply.ok ? done("Name saved.") : fail(reply);
+  }
+  if (task === "password") {
+    const reply = await api(request, "/auth/password", { body: { current: text(form, "current"), password: text(form, "password") } });
+    return reply.ok ? done("Password changed. Your other devices are logged out.") : fail(reply);
+  }
+  if (task === "resend") {
+    const reply = await api(request, "/auth/verify/resend", { method: "POST" });
+    return reply.ok ? done("Sent. Check your inbox.") : fail(reply);
+  }
+  throw data(null, { status: 400 });
+}
+
+export default function Account({ loaderData: { user, shop } }: Route.ComponentProps) {
+  const result = useActionData<typeof action>();
+  const viewed = useViewed();
+  const of = (task: string) => (result?.task === task ? result : undefined);
+  const Said = ({ task }: { task: string }) => (of(task)?.message ? <p role="status" className="font-semibold text-good">{of(task)!.message}</p> : null);
+
+  return (
+    <>
+      <header className="bg-[#8fdcb9] pb-10 pt-28 text-ink">
+        <h1 className="wide wrap text-[clamp(2.8rem,10vw,11rem)] break-words">{user.name.split(" ")[0]}</h1>
+        <div className="wrap mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-lg">
+          <p>{user.email}</p>
+          {user.role === "admin" && <Link to="/admin" className="font-semibold underline underline-offset-4">Admin area</Link>}
+          {user.role !== "admin" && <Link to="/seller" className="font-semibold underline underline-offset-4">{shop ? shop.name : "Open a shop"}</Link>}
+          <Form method="post" action="/logout"><button type="submit" className="min-h-11 font-semibold underline underline-offset-4">Log out</button></Form>
+        </div>
+        {!user.verified && (
+          <Form method="post" className="wrap mt-6">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-ink px-6 py-5 text-white">
+              <p className="flex-1 basis-64 text-lg">{of("resend")?.message ?? of("resend")?.error?.message ?? `Confirm your email to start selling. We sent a link to ${user.email}.`}</p>
+              <button type="submit" name="do" value="resend" className="min-h-11 rounded-full bg-white px-6 font-semibold text-ink hover:bg-[#ffd21f]">Send it again</button>
+            </div>
+          </Form>
+        )}
+      </header>
+
+      <div className="wrap grid gap-x-[8vw] gap-y-20 py-20 lg:grid-cols-[1.2fr_1fr]">
+        <section aria-labelledby="seen">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <h2 id="seen" className="tight text-[clamp(2.4rem,5vw,4.8rem)]">You looked at</h2>
+            {viewed.length > 0 && <button type="button" onClick={clearViewed} className="min-h-11 font-semibold underline underline-offset-4">Clear history</button>}
+          </div>
+          {viewed.length > 0 ? (
+            <ul className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-10">
+              {viewed.map((p, i) => (
+                <li key={p.slug} style={{ width: `${[13, 9, 11, 8][i % 4]}rem` }}>
+                  <Link to={`/p/${p.slug}`} className="group block">
+                    <Thing slug={p.slug} small className="lift max-h-52 w-auto max-w-full transition-transform group-hover:-rotate-3" />
+                    <span className="mt-4 block font-semibold leading-tight group-hover:underline">{p.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-lg text-muted">Nothing yet. Things you open will show up here, on this device only. <Link to="/" className="font-semibold text-text underline underline-offset-4">Look around</Link></p>
+          )}
+        </section>
+
+        <div className="space-y-16">
+          <Form method="post" className="space-y-5">
+            <h2 className="tight text-4xl">Your name</h2>
+            <FormNote result={of("name")} />
+            <Field label="Name" name="name" autoComplete="name" maxLength={80} required defaultValue={user.name} result={of("name")} />
+            <div className="flex flex-wrap items-center gap-5"><Submit tone="line" value="name">Save name</Submit><Said task="name" /></div>
+          </Form>
+          <Form method="post" className="space-y-5" key={of("password")?.message ? "done" : "form"}>
+            <h2 className="tight text-4xl">Your password</h2>
+            <FormNote result={of("password")} />
+            <Field label="Current password" name="current" type="password" autoComplete="current-password" required result={of("password")} />
+            <Field label="New password" name="password" type="password" autoComplete="new-password" minLength={10} required result={of("password")} hint="At least 10 characters." />
+            <div className="flex flex-wrap items-center gap-5"><Submit tone="line" value="password">Change password</Submit><Said task="password" /></div>
+          </Form>
+        </div>
+      </div>
+    </>
+  );
+}

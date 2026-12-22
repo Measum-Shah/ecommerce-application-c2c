@@ -3,6 +3,8 @@ import { z } from "zod";
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  /** Port of the local development database. */
+  LOCAL_DB_PORT: z.coerce.number().int().default(27027),
   API_PORT: z.coerce.number().int().default(4000),
   /** Left empty in development, the API starts its own MongoDB and keeps the data in `.data`. */
   MONGODB_URI: z.string().optional(),

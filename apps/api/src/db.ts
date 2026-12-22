@@ -9,7 +9,7 @@ mongoose.set("sanitizeFilter", true);
 
 let local: { stop: () => Promise<unknown> } | null = null;
 
-const LOCAL = "mongodb://127.0.0.1:27027/allkind?replicaSet=allkind";
+const LOCAL = `mongodb://127.0.0.1:${config.LOCAL_DB_PORT}/allkind?replicaSet=allkind`;
 
 /** The API may already be running it, for example while a script is used. */
 async function alreadyRunning() {
@@ -33,7 +33,7 @@ async function startLocal() {
   console.log("Starting a local MongoDB. The first start downloads it, which can take a few minutes.");
   const server = await MongoMemoryReplSet.create({
     replSet: { name: "allkind", storageEngine: "wiredTiger" },
-    instanceOpts: [{ port: 27027, dbPath, storageEngine: "wiredTiger" }],
+    instanceOpts: [{ port: config.LOCAL_DB_PORT, dbPath, storageEngine: "wiredTiger" }],
   });
   local = { stop: () => server.stop({ doCleanup: false }) };
   return LOCAL;

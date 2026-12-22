@@ -8,7 +8,7 @@ async function visit(page: Page, path: string) {
   return errors;
 }
 
-for (const path of ["/", "/p/camera", "/p/encyclopedias", "/p/boots", "/seller"]) {
+for (const path of ["/", "/p/camera", "/p/encyclopedias", "/p/boots", "/seller/example", "/login", "/join"]) {
   test(`${path} loads cleanly and never scrolls sideways`, async ({ page }) => {
     const errors = await visit(page, path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -102,13 +102,13 @@ test("without motion, everything is still reachable from the list", async ({ pag
 
 test("dark mode is remembered", async ({ page }) => {
   await visit(page, "/");
-  await page.getByRole("button", { name: "Switch between light and dark" }).click();
+  await page.getByRole("button", { name: "Switch between light and dark" }).filter({ visible: true }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
 test("a seller packs an order and can undo it", async ({ page }) => {
-  await visit(page, "/seller");
+  await visit(page, "/seller/example");
   const pack = page.getByRole("button", { name: "Mark as packed" });
   await page.getByRole("checkbox").nth(0).check();
   await expect(pack).toBeDisabled(); // two different items in this order

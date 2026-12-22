@@ -7,10 +7,10 @@ test.each([
   "9mm pistol with holster", "AK-47", "Hunting rifle", "Gun for sale", "bandook", "بندوق", "Sex toys, discreet packing", "Vibrator", "Charas best quality", "Vodka 1L", "Fake passport",
 ])("blocks %s", (text) => expect(result(text)).toBe("blocked"));
 
-test.each(["p1stol", "P.I.S.T.O.L", "pi$tol", "s e x  t o y", "vibrat0r", "piiiiistol", "PÍSTOL"])("sees through %s", (text) => expect(result(text)).toBe("blocked"));
+test.each(["p1stol", "P.I.S.T.O.L", "pi$tol", "s e x  t o y", "vibrat0r", "piiiiistol", "PÍSTOL", "p1stols", "Pistols and rifles", "vibrators"])("sees through %s", (text) => expect(result(text)).toBe("blocked"));
 
 test.each([
-  "Hot glue gun with 20 sticks", "Massage gun, 4 heads", "Heat gun 2000 W", "Top Gun poster", "Water gun for kids", "Bath bombs, set of 6", "Wine glasses, set of 4",
+  "Hot glue gun with 20 sticks", "Glue guns, pack of 2", "Water guns", "Massage gun, 4 heads", "Heat gun 2000 W", "Top Gun poster", "Water gun for kids", "Bath bombs, set of 6", "Wine glasses, set of 4",
   "Cordless drill", "Begun again, a novel", "Shotgunner band T-shirt", "Sussex toy museum mug", "Bulletproof coffee mug", "Gunmetal grey desk lamp", "Leather boots size 42", "Skillet",
 ])("allows %s", (text) => expect(result(text)).toBe("ok"));
 

@@ -65,12 +65,21 @@ function versions(text: string) {
 
 const phrase = (text: string) => words(simplify(text));
 
-/** True for "sex toy" and also for "sextoy". */
-const has = (text: string, banned: string) => text.includes(phrase(banned)) || (banned.includes(" ") && text.includes(phrase(banned.replaceAll(" ", ""))));
+/** Each entry also covers its plural, and "sex toy" also covers "sextoy". */
+const forms = (entry: string) => {
+  const base = [entry, ...(entry.includes(" ") ? [entry.replaceAll(" ", "")] : [])];
+  return [...base, ...base.filter((w) => /[a-z]$/.test(w)).flatMap((w) => [`${w}s`, `${w}es`])].map(phrase);
+};
+const cache = new Map<string, string[]>();
+const has = (text: string, entry: string) => {
+  if (!cache.has(entry)) cache.set(entry, forms(entry));
+  return cache.get(entry)!.some((form) => text.includes(form));
+};
+const safeForms = innocent.flatMap(forms).sort((a, b) => b.length - a.length);
 
 export function screen(...texts: (string | undefined)[]): Verdict {
   const candidates = versions(texts.filter(Boolean).join(" . ")).map((text) =>
-    innocent.reduce((rest, safe) => rest.replaceAll(phrase(safe), " · "), text));
+    safeForms.reduce((rest, safe) => rest.replaceAll(safe, " · "), text));
   let review: Verdict | null = null;
   for (const rule of rules) {
     for (const text of candidates) {
