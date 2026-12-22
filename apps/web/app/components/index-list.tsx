@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { backdrops, departments, products, sellers, type Department, type Product } from "~/lib/catalog";
+import { backdrops, departments, type Department, type Product, type ShopCard } from "~/lib/catalog";
 import { Thing, useThingTransition } from "./thing";
 import { Price } from "./ui";
 
 export type Filter = { department?: Department; condition?: Product["condition"]; seller?: string };
 
 /** Everything for sale as one typographic list. The picture follows the pointer. */
-export function IndexList({ filter, setFilter }: { filter: Filter; setFilter: (f: Filter) => void }) {
+export function IndexList({ products, sellers, total, filter, setFilter }: { products: Product[]; sellers: ShopCard[]; total: number; filter: Filter; setFilter: (f: Filter) => void }) {
   const [shown, setShown] = useState<Product | null>(null);
   const follower = useRef<HTMLDivElement>(null);
   const seller = sellers.find((s) => s.id === filter.seller);
   const list = products.filter((p) =>
-    (!filter.department || p.department === filter.department) && (!filter.condition || p.condition === filter.condition) && (!filter.seller || p.sellerId === filter.seller));
+    (!filter.department || p.department === filter.department) && (!filter.condition || p.condition === filter.condition) && (!filter.seller || p.seller.id === filter.seller));
 
   useEffect(() => {
     const at = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -49,21 +49,27 @@ export function IndexList({ filter, setFilter }: { filter: Filter; setFilter: (f
           {(["New", "Used"] as const).map((c) => (
             <button key={c} type="button" aria-pressed={filter.condition === c} onClick={() => setFilter({ condition: c })} className={tab(filter.condition === c)}>{c}</button>
           ))}
-          {departments.map((d) => (
+          {departments.filter((d) => products.some((p) => p.department === d)).map((d) => (
             <button key={d} type="button" aria-pressed={filter.department === d} onClick={() => setFilter({ department: d })} className={tab(filter.department === d)}>{d}</button>
           ))}
         </div>
       </div>
-      {seller && <p className="wrap mt-4 text-lg text-muted">{seller.city}. They sell {seller.about}.</p>}
+      {seller && <p className="wrap mt-4 text-lg text-muted">{seller.city}. {seller.about}</p>}
 
       <ul className="index relative z-10 mt-12 border-t border-line" aria-label="Products" onPointerLeave={() => setShown(null)}>
         {list.map((p) => <Row key={p.slug} product={p} onPoint={() => setShown(p)} />)}
       </ul>
 
+      <p className="wrap relative z-10 mt-8">
+        <Link to={`/find${filter.department ? `?department=${filter.department}` : filter.condition ? `?condition=${filter.condition}` : filter.seller ? `?shop=${filter.seller}` : ""}`} className="text-lg font-semibold underline underline-offset-4">
+          {total > products.length ? `See all ${total.toLocaleString("en-US")} things` : "Search and filter by price"}
+        </Link>
+      </p>
+
       <div ref={follower} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-0 hidden [@media(hover:hover)]:block">
-        {shown && (
+        {shown?.photos[0] && (
           <div key={shown.slug} className="pop size-[min(30vw,27rem)] rounded-full p-[12%]" style={{ background: backdrops[shown.department] }}>
-            <Thing slug={shown.slug} eager className="lift size-full scale-[1.32] object-contain" sizes="30vw" />
+            <Thing photo={shown.photos[0]} eager className="lift size-full scale-[1.32] object-contain" sizes="30vw" />
           </div>
         )}
       </div>
@@ -72,17 +78,17 @@ export function IndexList({ filter, setFilter }: { filter: Filter; setFilter: (f
 }
 
 function Row({ product: p, onPoint }: { product: Product; onPoint: () => void }) {
-  const transition = useThingTransition(p);
+  const transition = useThingTransition(p.slug);
   return (
     <li className="border-b border-line">
       <Link to={`/p/${p.slug}`} viewTransition onPointerEnter={onPoint} className="row wrap flex items-center gap-x-6 py-3 md:py-2">
         <span className="min-w-0 flex-1">
-          <span className="tight row-name block text-[clamp(2.3rem,6.4vw,6.6rem)] md:whitespace-nowrap">{p.name}</span>
+          <span className="tight row-name block text-[clamp(2.3rem,6.4vw,6.6rem)] md:truncate md:pb-[0.08em]">{p.name}</span>
           <span className="mt-1.5 block text-muted md:hidden">{p.condition}, <Price paisa={p.price} className="font-semibold text-text" /></span>
         </span>
         <span className="hidden w-24 text-muted md:block">{p.condition}</span>
         <Price paisa={p.price} className="hidden w-32 text-right text-lg font-semibold md:block" />
-        <span className="block size-20 shrink-0 [@media(hover:hover)]:hidden" style={transition}><Thing slug={p.slug} small className="size-full object-contain" /></span>
+        <span className="block size-20 shrink-0 [@media(hover:hover)]:hidden" style={transition}>{p.photos[0] && <Thing photo={p.photos[0]} small className="size-full object-contain" />}</span>
       </Link>
     </li>
   );

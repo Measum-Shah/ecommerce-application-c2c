@@ -1,10 +1,8 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useNavigate, Link } from "react-router";
-import { products } from "~/lib/catalog";
+import type { Product } from "~/lib/catalog";
 import { Thing } from "./thing";
 import { Button, Price } from "./ui";
-
-const used = products.filter((p) => p.condition === "Used").slice(0, 9);
 
 /** left %, top %, width in vmin, turn in degrees */
 const spots: [number, number, number, number][] = [
@@ -12,7 +10,8 @@ const spots: [number, number, number, number][] = [
 ];
 
 /** A table of second-hand things. Push them around to see what is underneath. */
-export function Rummage() {
+export function Rummage({ products }: { products: Product[] }) {
+  const used = products.filter((p) => p.condition === "Used" && p.photos.length).slice(0, 9);
   const [moved, setMoved] = useState<Record<string, { x: number; y: number; top: number }>>({});
   const drag = useRef<{ slug: string; x: number; y: number; far: boolean } | null>(null);
   const top = useRef(10);
@@ -43,6 +42,7 @@ export function Rummage() {
     if (d && !d.far) navigate(`/p/${d.slug}`, { viewTransition: true });
   };
 
+  if (used.length < 3) return null;
   return (
     <section aria-labelledby="rummage" className="relative h-[max(46rem,105svh)] touch-pan-y select-none overflow-hidden bg-[#e4e6ec] text-ink">
       <div className="wrap pointer-events-none relative pt-14">
@@ -59,7 +59,7 @@ export function Rummage() {
                 onPointerDown={start(p.slug)} onPointerMove={move} onPointerUp={end} onPointerCancel={() => { drag.current = null; }}
                 className="group relative block cursor-grab active:cursor-grabbing" style={{ width: `${width}vmin` }}
               >
-                <Thing slug={p.slug} sizes="45vmin" className="table-shadow h-auto w-full transition-transform duration-300 group-active:scale-105" />
+                <Thing photo={p.photos[0]!} sizes="45vmin" className="table-shadow h-auto w-full transition-transform duration-300 group-active:scale-105" />
                 <span className="absolute bottom-[8%] right-[2%] block rounded-full bg-[#ffd21f] px-3 py-1.5 text-center text-[0.95rem] font-semibold leading-tight" style={{ rotate: `${turn}deg` }}>
                   <span className="sr-only">{p.name}, </span><Price paisa={p.price} />
                 </span>

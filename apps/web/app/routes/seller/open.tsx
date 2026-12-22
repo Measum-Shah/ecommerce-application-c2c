@@ -40,7 +40,6 @@ export default function OpenShop({ loaderData: { user } }: Route.ComponentProps)
           <p className="mt-7"><Link to="/account" className={buttonClass("ink")}>Send the link again</Link></p>
         </>
       )}
-      <p className="mt-10 text-lg"><Link to="/seller/example" className="font-semibold underline underline-offset-4">See what a selling day looks like</Link></p>
     </Room>
   );
 }

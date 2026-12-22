@@ -23,7 +23,7 @@ export default function StoreLayout({ loaderData: { name } }: Route.ComponentPro
         <Link to="/" className="wide text-[1.4rem] md:text-[2rem]">{brand.name}</Link>
         <nav aria-label="Main" className={`-mr-3 flex items-center ${overPanel ? "lg:text-text" : ""}`}>
           <SearchButton className={item} />
-          <Link to="/seller" className={item}>Sell</Link>
+          <Link to="/seller" className={`${item} max-[24rem]:hidden`}>Sell</Link>
           <CartButton className={item} />
           <Link to={name ? "/account" : "/login"} className={item}>{name ? <><span className="sr-only">Your account, </span><span className="block max-w-16 truncate md:max-w-28">{name}</span></> : "Log in"}</Link>
           <ThemeToggle className="hover:bg-ink/10 max-md:hidden" />
@@ -36,7 +36,7 @@ export default function StoreLayout({ loaderData: { name } }: Route.ComponentPro
           <span className="tight row-name mt-6 block text-[clamp(4rem,19.5vw,24rem)] group-hover:[font-stretch:78%]">Sell yours</span>
         </Link>
         <div className="wrap flex items-center justify-between gap-6 border-t border-white/20 py-4">
-          <p className="text-sm text-[#c4c4cf]">Preview build. Sellers, products, prices and reviews are sample data. 3D scans from Poly Haven, CC0.</p>
+          <p className="text-sm text-[#c4c4cf]">3D scans from Poly Haven, CC0.</p>
           <ThemeToggle className="-mr-3 shrink-0 hover:bg-white/15 md:hidden" />
         </div>
       </footer>

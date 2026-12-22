@@ -14,7 +14,7 @@ export function Button({ tone = "solid", className = "", ...props }: ButtonHTMLA
   return <button type="button" className={buttonClass(tone, className)} {...props} />;
 }
 
-export function Price({ paisa, was, className = "" }: { paisa: number; was?: number; className?: string }) {
+export function Price({ paisa, was, className = "" }: { paisa: number; was?: number | null; className?: string }) {
   return (
     <span className={`figures whitespace-nowrap ${className}`}>
       {was && <span className="sr-only">Now </span>}

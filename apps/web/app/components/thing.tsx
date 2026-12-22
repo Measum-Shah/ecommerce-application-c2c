@@ -1,25 +1,23 @@
 import { useViewTransitionState } from "react-router";
-import type { Product, Shot } from "~/lib/catalog";
-import shots from "~/lib/shots.json";
+import type { Photo } from "~/lib/catalog";
 
-type Props = { slug: Shot; alt?: string; className?: string; small?: boolean; eager?: boolean; sizes?: string };
+type Props = { photo: Photo; alt?: string; className?: string; small?: boolean; eager?: boolean; sizes?: string };
 
-/** A cut-out studio shot. Empty alt text when the name is written beside it. */
-export function Thing({ slug, alt = "", className = "", small, eager, sizes }: Props) {
-  const [width, height] = shots[slug] as [number, number];
+/** A picture of something for sale. Empty alt text when the name is written beside it. */
+export function Thing({ photo, alt = "", className = "", small, eager, sizes }: Props) {
   return (
     <img
-      src={`/things/${slug}${small ? "-s" : ""}.webp`}
-      srcSet={small ? undefined : `/things/${slug}-s.webp 420w, /things/${slug}.webp 1000w`}
+      src={small ? photo.small : photo.src}
+      srcSet={small ? undefined : `${photo.small} 420w, ${photo.src} 1000w`}
       sizes={small ? undefined : sizes ?? "50vw"}
-      width={width} height={height} alt={alt} draggable={false} decoding="async"
+      width={photo.width} height={photo.height} alt={alt} draggable={false} decoding="async"
       loading={eager ? "eager" : "lazy"}
-      className={className}
+      className={`${photo.cut ? "" : "rounded-[0.35em]"} ${className}`}
     />
   );
 }
 
 /** Gives a picture the shared name that lets it grow into the product page. */
-export function useThingTransition(product: Product) {
-  return useViewTransitionState(`/p/${product.slug}`) ? { viewTransitionName: "thing" } : undefined;
+export function useThingTransition(slug: string) {
+  return useViewTransitionState(`/p/${slug}`) ? { viewTransitionName: "thing" } : undefined;
 }

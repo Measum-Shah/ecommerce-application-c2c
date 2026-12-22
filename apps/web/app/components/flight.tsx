@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
-import { backdropAt, journey, project, signLook, signs, things, zoneAt, zones, type Floating } from "~/lib/flight";
+import type { Product } from "~/lib/catalog";
+import { makeFlight, project, signLook, type Floating } from "~/lib/flight";
 import { Thing, useThingTransition } from "./thing";
 import { Price } from "./ui";
 
 /** Screens of scrolling for each unit of depth. */
 const PACE = 0.62;
 
-export function Flight() {
+export function Flight({ products }: { products: Product[] }) {
+  const flight = useMemo(() => makeFlight(products), [products]);
+  const { backdropAt, journey, signs, things, zones } = flight;
   const track = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -16,6 +19,7 @@ export function Flight() {
   const [zone, setZone] = useState(0);
 
   useEffect(() => {
+    const { backdropAt, journey, signs, things, zoneAt } = flight;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frame = 0;
     const pointer = { x: 0, y: 0 };
@@ -73,7 +77,7 @@ export function Flight() {
       removeEventListener("resize", request);
       removeEventListener("pointermove", onMove);
     };
-  }, []);
+  }, [flight]);
 
   /** Moves the page so that depth `z` sits one unit in front of the camera. */
   const flyTo = (z: number, smooth: boolean) => {
@@ -138,7 +142,7 @@ function place(el: HTMLElement, p: Placed) {
 
 function FloatingThing({ thing, eager, register, onFocus }: { thing: Floating; eager: boolean; register: (el: HTMLAnchorElement | null) => void; onFocus: () => void }) {
   const { product, size } = thing;
-  const transition = useThingTransition(product);
+  const transition = useThingTransition(product.slug);
   const p = project(thing, 0);
   return (
     <li>
@@ -147,10 +151,10 @@ function FloatingThing({ thing, eager, register, onFocus }: { thing: Floating; e
         className="group absolute block will-change-transform" style={{ ...look(p), visibility: undefined, width: `${size * 100}vmin`, ["--label" as string]: 0 }}
       >
         <span className="block aspect-square" style={transition}>
-          <Thing slug={product.slug} eager={eager} sizes="80vmin" className="lift size-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.05] group-hover:-rotate-3" />
+          <Thing photo={product.photos[0]!} eager={eager} sizes="80vmin" className="lift size-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.05] group-hover:-rotate-3" />
         </span>
         <span className="absolute left-1/2 top-full block w-max -translate-x-1/2 text-center text-lg leading-tight" style={{ opacity: "var(--label)" }}>
-          <span className="block font-semibold group-hover:underline">{product.name}</span>
+          <span className="block max-w-[18rem] truncate font-semibold group-hover:underline">{product.name}</span>
           <Price paisa={product.price} />
         </span>
       </Link>

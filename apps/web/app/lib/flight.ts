@@ -1,4 +1,4 @@
-import { backdrops, departments, products, type Department, type Product } from "./catalog";
+import { backdrops, departments, type Department, type Product } from "./catalog";
 
 /*
  * The home page is a corridor of floating things. Everything has a place in
@@ -18,30 +18,6 @@ const openers: [number, number, number, number][] = [
   [-0.78, -0.5, 1.4, 0.72],
   [-0.12, -0.95, 1.9, 0.6],
 ];
-
-export const things: Floating[] = [];
-export const signs: Sign[] = [];
-export const zones: { department: Department; start: number }[] = [];
-
-let z = 1;
-for (const department of departments) {
-  zones.push({ department, start: z });
-  const goods = products.filter((p) => p.department === department);
-  signs.push({ department, x: 0, y: 0.06, z: z + (things.length ? 0.35 : 1.15) });
-  goods.forEach((product, i) => {
-    const n = things.length;
-    const opener = openers[n];
-    if (opener) things.push({ product, x: opener[0], y: opener[1], z: opener[2], size: opener[3] });
-    else {
-      const angle = n * 2.4;
-      things.push({ product, x: Math.cos(angle) * 0.6, y: Math.sin(angle) * 0.46, z: z + i * STEP + 0.2, size: 0.62 + (n % 3) * 0.1 });
-    }
-  });
-  z += Math.max(goods.length, 2) * STEP + GAP;
-}
-
-/** How far the camera travels in total. */
-export const journey = z - 1.35;
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const ramp = (v: number, from: number, to: number) => clamp((v - from) / (to - from));
@@ -65,24 +41,56 @@ export function signLook(sign: Sign, camera: number) {
   return { ...rest, distance, opacity: ramp(distance, 2, 1.5) * ramp(distance, 0.42, 0.75), stretch: 50 + 100 * ramp(distance, 1.9, 0.85) };
 }
 
-export function zoneAt(camera: number) {
-  const ahead = camera + 0.75;
-  let index = 0;
-  zones.forEach((zone, i) => {
-    if (ahead >= zone.start) index = i;
-  });
-  return index;
-}
-
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-/** Backdrops blend into each other just before the next department starts. */
-export function backdropAt(camera: number) {
-  const i = zoneAt(camera);
-  const next = zones[i + 1];
-  const here = rgb(backdrops[zones[i]!.department]);
-  if (!next) return `rgb(${here.join(" ")})`;
-  const t = ramp(camera + 0.75, next.start - 0.45, next.start);
-  const there = rgb(backdrops[next.department]);
-  return `rgb(${here.map((c, k) => Math.round(c + (there[k]! - c) * t)).join(" ")})`;
+export type Flight = ReturnType<typeof makeFlight>;
+
+/** Lays products out in depth, a few from each department that has any. */
+export function makeFlight(products: Product[]) {
+  const things: Floating[] = [];
+  const signs: Sign[] = [];
+  const zones: { department: Department; start: number }[] = [];
+
+  let z = 1;
+  for (const department of departments) {
+    // Cut-out pictures float best, so they go first.
+    const goods = products.filter((p) => p.department === department && p.photos.length).sort((a, b) => Number(b.photos[0]!.cut) - Number(a.photos[0]!.cut)).slice(0, 4);
+    if (!goods.length) continue;
+    zones.push({ department, start: z });
+    signs.push({ department, x: 0, y: 0.06, z: z + (things.length ? 0.35 : 1.15) });
+    for (const [i, product] of goods.entries()) {
+      const n = things.length;
+      const opener = openers[n];
+      if (opener) things.push({ product, x: opener[0], y: opener[1], z: opener[2], size: opener[3] });
+      else {
+        const angle = n * 2.4;
+        things.push({ product, x: Math.cos(angle) * 0.6, y: Math.sin(angle) * 0.46, z: z + i * STEP + 0.2, size: 0.62 + (n % 3) * 0.1 });
+      }
+    }
+    z += Math.max(goods.length, 2) * STEP + GAP;
+  }
+  if (!zones.length) zones.push({ department: "Electronics", start: 1 });
+
+  const zoneAt = (camera: number) => {
+    const ahead = camera + 0.75;
+    let index = 0;
+    zones.forEach((zone, i) => {
+      if (ahead >= zone.start) index = i;
+    });
+    return index;
+  };
+
+  /** Backdrops blend into each other just before the next department starts. */
+  const backdropAt = (camera: number) => {
+    const i = zoneAt(camera);
+    const next = zones[i + 1];
+    const here = rgb(backdrops[zones[i]!.department]);
+    if (!next) return `rgb(${here.join(" ")})`;
+    const t = ramp(camera + 0.75, next.start - 0.45, next.start);
+    const there = rgb(backdrops[next.department]);
+    return `rgb(${here.map((c, k) => Math.round(c + (there[k]! - c) * t)).join(" ")})`;
+  };
+
+  /** `journey` is how far the camera travels in total. */
+  return { things, signs, zones, journey: Math.max(z - 1.35, 0.5), zoneAt, backdropAt };
 }

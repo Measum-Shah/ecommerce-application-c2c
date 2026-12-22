@@ -1,12 +1,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Minus, Plus, X } from "lucide-react";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { describe, toParcels, totals, type CartLine } from "~/lib/cart";
+import { toParcels, totals, type CartItem } from "~/lib/cart";
 import { backdrops } from "~/lib/catalog";
-import { changeQuantity, useCart } from "~/lib/store";
+import { changeQuantity, refreshCart, useCart } from "~/lib/store";
 import { Thing } from "./thing";
-import { Button, Price } from "./ui";
+import { Button, buttonClass, Price } from "./ui";
 
 const OpenParcels = createContext<() => void>(() => {});
 export const useOpenParcels = () => useContext(OpenParcels);
@@ -15,7 +15,11 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const parcels = toParcels(useCart());
   const sum = totals(parcels);
+  const [news, setNews] = useState<string[]>([]);
   const close = () => setOpen(false);
+  useEffect(() => {
+    if (open) void refreshCart().then(setNews);
+  }, [open]);
 
   return (
     <OpenParcels value={() => setOpen(true)}>
@@ -33,11 +37,13 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
 
             {parcels.length === 0 ? (
               <div className="px-6">
+                {news.map((n) => <p key={n} className="mb-3">{n}</p>)}
                 <p>Add something you like and it will wait for you here.</p>
                 <Button className="mt-6" onClick={close}>Keep looking</Button>
               </div>
             ) : (
               <>
+                {news.length > 0 && <ul role="status" className="mx-6 mb-4 rounded-2xl bg-quiet px-5 py-3">{news.map((n) => <li key={n}>{n}</li>)}</ul>}
                 <div className="flex-1 space-y-9 overflow-y-auto px-6 pb-8">
                   {parcels.length > 1 && <p className="text-muted">Each seller sends their own parcel, so they can arrive on different days.</p>}
                   {parcels.map(({ seller, lines }) => (
@@ -46,14 +52,13 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
                         <span><span className="font-semibold">{seller.name}</span> <span className="text-muted">from {seller.city}</span></span>
                         <span className="text-muted">delivery <Price paisa={seller.delivery} /></span>
                       </h3>
-                      <ul>{lines.map((line) => <Line key={line.slug + line.option} line={line} onOpen={close} />)}</ul>
+                      <ul>{lines.map((line) => <Line key={line.optionId} line={line} onOpen={close} />)}</ul>
                     </section>
                   ))}
                 </div>
                 <footer className="border-t border-line px-6 py-5">
                   <p className="flex items-baseline justify-between text-2xl font-semibold">Total <Price paisa={sum.total} /></p>
-                  <Button disabled className="mt-4 w-full">Check out</Button>
-                  <p className="mt-2 text-sm text-muted">Checkout arrives in phase 4. Your cart is saved on this device.</p>
+                  <Link to="/checkout" onClick={close} className={buttonClass("solid", "mt-4 w-full text-lg")}>Check out</Link>
                 </footer>
               </>
             )}
@@ -64,26 +69,26 @@ export function ParcelsProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function Line({ line, onOpen }: { line: CartLine; onOpen: () => void }) {
-  const { product, qty } = line;
+function Line({ line, onOpen }: { line: CartItem; onOpen: () => void }) {
+  const { qty } = line;
   const step = "grid size-10 place-items-center rounded-full hover:bg-quiet disabled:opacity-35";
   return (
     <li className="flex items-center gap-5 py-4">
-      <span className="block size-28 shrink-0 rounded-full p-4" style={{ background: backdrops[product.department] }}>
-        <Thing slug={product.slug} small className="size-full object-contain" />
+      <span className="block size-28 shrink-0 rounded-full p-4" style={{ background: backdrops[line.department] }}>
+        {line.photo && <Thing photo={line.photo} small className="size-full object-contain" />}
       </span>
       <div className="min-w-0 flex-1">
-        <Link to={`/p/${product.slug}`} onClick={onOpen} className="text-lg font-semibold underline-offset-4 hover:underline">{product.name}</Link>
-        {describe(line) && <p className="text-muted">{describe(line)}</p>}
+        <Link to={`/p/${line.slug}`} onClick={onOpen} className="text-lg font-semibold underline-offset-4 hover:underline">{line.name}</Link>
+        {line.option && <p className="text-muted">{line.option}</p>}
         <div className="mt-1 flex items-center justify-between gap-3">
           <div className="-ml-2.5 flex items-center">
-            <button type="button" className={step} onClick={() => changeQuantity(line, qty - 1)} aria-label={qty === 1 ? `Remove ${product.name}` : `One fewer ${product.name}`}>
+            <button type="button" className={step} onClick={() => changeQuantity(line, qty - 1)} aria-label={qty === 1 ? `Remove ${line.name}` : `One fewer ${line.name}`}>
               {qty === 1 ? <X className="size-4" /> : <Minus className="size-4" />}
             </button>
             <span className="figures w-6 text-center font-semibold" aria-label={`Quantity ${qty}`}>{qty}</span>
-            <button type="button" className={step} disabled={qty >= line.stock} onClick={() => changeQuantity(line, qty + 1)} aria-label={`One more ${product.name}`}><Plus className="size-4" /></button>
+            <button type="button" className={step} disabled={qty >= line.stock} onClick={() => changeQuantity(line, qty + 1)} aria-label={`One more ${line.name}`}><Plus className="size-4" /></button>
           </div>
-          <Price paisa={product.price * qty} className="font-semibold" />
+          <Price paisa={line.price * qty} className="font-semibold" />
         </div>
       </div>
     </li>

@@ -35,6 +35,8 @@
   --color-link: var(--link);
   --color-good: var(--good);
   --color-ink: #0c0c0f;
+  --color-accent: #2b50ff;
+  --color-desk: #a8cdf8;
   --font-display: "Anybody Variable", sans-serif;
   --font-sans: "Instrument Sans Variable", sans-serif;
 }

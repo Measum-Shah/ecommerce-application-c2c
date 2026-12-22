@@ -1,6 +1,6 @@
-import { useMemo, useSyncExternalStore } from "react";
-import { addItem, setQuantity, type CartItem } from "./cart";
-import { getProduct } from "./catalog";
+import { useSyncExternalStore } from "react";
+import type { Product } from "./catalog";
+import { addItem, refresh, setQuantity, type CartItem } from "./cart";
 
 /** Small browser-saved list. The server always renders it empty. */
 function savedList<T>(key: string, isValid: (value: T) => boolean) {
@@ -42,19 +42,21 @@ function savedList<T>(key: string, isValid: (value: T) => boolean) {
   return { get, set, use: () => useSyncExternalStore(subscribe, get, () => empty) };
 }
 
-const cart = savedList<CartItem>(
-  "allkind-cart",
-  (i) => !!i && typeof i.qty === "number" && i.qty > 0 && !!getProduct(i.slug)?.options.some((o) => o.label === i.option),
-);
-const viewed = savedList<string>("allkind-viewed", (slug) => !!getProduct(slug));
+const cart = savedList<CartItem>("allkind-cart-2", (i) => !!i && typeof i.optionId === "string" && typeof i.seller?.id === "string" && i.qty > 0);
 
 export const useCart = cart.use;
 export const addToCart = (item: CartItem) => cart.set(addItem(cart.get(), item));
 export const changeQuantity = (item: CartItem, qty: number) => cart.set(setQuantity(cart.get(), item, qty));
+export const emptyCart = () => cart.set([]);
 
-export const rememberViewed = (slug: string) => viewed.set([slug, ...viewed.get().filter((s) => s !== slug)].slice(0, 8));
-export const clearViewed = () => viewed.set([]);
-export function useViewed() {
-  const slugs = viewed.use();
-  return useMemo(() => slugs.flatMap((slug) => getProduct(slug) ?? []), [slugs]);
+/** Asks the server for today's prices and stock. Returns what changed. */
+export async function refreshCart() {
+  const items = cart.get();
+  if (!items.length) return [];
+  const response = await fetch("/cart/lines", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: items.map(({ productId, optionId }) => ({ productId, optionId })) }) }).catch(() => null);
+  if (!response?.ok) return [];
+  const { products } = (await response.json()) as { products: Product[] };
+  const { items: next, news } = refresh(items, products);
+  cart.set(next);
+  return news;
 }
