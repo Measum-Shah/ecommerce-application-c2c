@@ -59,7 +59,7 @@ const kinds: Record<string, string[]> = {
   Home: ["a chair", "a lamp", "a vase", "a kettle", "furniture", "kitchenware", "a clock"],
   Play: ["a ball", "a toy", "a musical instrument", "a board game", "sports equipment", "a bicycle"],
   Wear: ["shoes", "clothes", "eyeglasses", "a watch", "a bag", "a suitcase", "jewellery"],
-  Tools: ["a power tool", "a hammer", "a screwdriver", "garden tools", "a toolbox"],
+  Tools: ["a power drill", "a hammer", "a screwdriver", "a saw", "a spade", "a toolbox"],
   Books: ["a book", "a stack of books", "a magazine", "a notebook"],
 };
 const kindVectors = once(async () => {
