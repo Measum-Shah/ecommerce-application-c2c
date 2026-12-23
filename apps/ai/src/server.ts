@@ -62,7 +62,8 @@ async function start() {
       await warmUp();
       state = "ready";
       console.log("Smart features are ready.");
-      await queue(fetchCutOut).catch(() => console.log("The background removal model will download when it is first used."));
+      // Not in the queue: a slow download must not hold up search.
+      await fetchCutOut().catch(() => console.log("The background removal model will download when it is first used."));
     } catch (error) {
       state = "failed";
       console.log(`The models haven't downloaded yet (${error instanceof Error ? error.message.slice(0, 120) : "unknown problem"}). The site works without them. Trying again in ${wait} seconds.`);
