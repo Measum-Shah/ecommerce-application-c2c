@@ -91,6 +91,14 @@ export async function cut(bytes: Buffer): Promise<Buffer> {
   return picture.toSharp().png().toBuffer();
 }
 
+/** Downloads the cut-out model ahead of time, so the first seller to use it doesn't wait. It isn't kept in memory. */
+export async function fetchCutOut() {
+  const model = await scissors();
+  if (idle) return; // Someone is already using it.
+  scissors.forget();
+  await model.dispose();
+}
+
 /** Downloads and starts what everyday pages need. The rest waits until it is asked for. */
 export async function warmUp() {
   await meaning(["ready"]);

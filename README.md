@@ -15,7 +15,7 @@ On Windows you can double-click `start.bat` instead.
 
 Open http://localhost:5173 when the terminal says `API ready`.
 
-The first start needs the internet and takes a few minutes. It creates `.env`, gets MongoDB (using yours if version 6 or newer is installed, or downloading a copy), adds sample shops and orders, and downloads about 280 MB of AI models. The site works while the models download. After that it runs without the internet.
+The first start needs the internet and takes a few minutes. It creates `.env`, gets MongoDB (using yours if version 6 or newer is installed, or downloading a copy), adds sample shops and orders, and downloads about 330 MB of AI models. The site works while the models download. After that it runs without the internet.
 
 ### Sample accounts
 
@@ -73,6 +73,7 @@ Set `AI_URL=off` in `.env` to turn off the features that need models.
 
 | Command | What it does |
 | --- | --- |
+| `npm run dev:watch` | Same as `npm run dev`, but restarts the API when its code changes |
 | `npm test` | API and website tests |
 | `npm run test:e2e` | Browser tests, after `npm run build` and `npx playwright install chromium` |
 | `npm run typecheck` | Checks types everywhere |

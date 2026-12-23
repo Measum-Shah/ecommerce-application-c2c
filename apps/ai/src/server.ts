@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { cut, looks, meaning, sort, warmUp } from "./models.ts";
+import { cut, fetchCutOut, looks, meaning, sort, warmUp } from "./models.ts";
 
 const settings = path.resolve(import.meta.dirname, "../../../.env");
 if (fs.existsSync(settings)) process.loadEnvFile(settings);
@@ -62,6 +62,7 @@ async function start() {
       await warmUp();
       state = "ready";
       console.log("Smart features are ready.");
+      await queue(fetchCutOut).catch(() => console.log("The background removal model will download when it is first used."));
     } catch (error) {
       state = "failed";
       console.log(`The models haven't downloaded yet (${error instanceof Error ? error.message.slice(0, 120) : "unknown problem"}). The site works without them. Trying again in ${wait} seconds.`);
@@ -72,6 +73,6 @@ async function start() {
 
 // Only this computer can reach it unless told otherwise. The API is its only visitor.
 server.listen(port, process.env.AI_HOST || "127.0.0.1", () => {
-  console.log(`AI service on http://localhost:${port}. The first start downloads about 280 MB of models.`);
+  console.log(`AI service on http://localhost:${port}. The first start downloads about 330 MB of models.`);
   void start();
 });

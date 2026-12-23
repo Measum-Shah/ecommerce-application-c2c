@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/server.ts",
+    "dev": "node src/server.ts",
     "start": "node src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "node -e 0"

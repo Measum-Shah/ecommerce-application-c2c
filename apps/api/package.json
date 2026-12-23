@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/server.ts",
+    "dev": "node src/server.ts",
+    "dev:watch": "node --watch-path=./src src/server.ts",
     "start": "node src/server.ts",
     "backup": "node src/scripts/backup.ts backup",
     "restore": "node src/scripts/backup.ts restore",
