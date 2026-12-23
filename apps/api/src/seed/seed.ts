@@ -11,7 +11,7 @@ import { Activity, Question, Report, Review } from "../models/talk.ts";
 import { COMMISSION_PERCENT, commissionOn, record, shopAccount, shopBalance } from "../services/ledger.ts";
 import shots from "./shots.json" with { type: "json" };
 
-const day = 24 * 60 * 60 * 1000;
+export const day = 24 * 60 * 60 * 1000;
 
 /** Sample accounts, shown on the login page while developing. */
 export const DEMO = { password: "allkind-demo", buyer: "buyer@allkind.test", seller: "seller@allkind.test", admin: "admin@allkind.test" };
@@ -55,7 +55,7 @@ export async function seed() {
 }
 
 /** Always the same "random" numbers, so every fresh database looks alike. */
-function dice(seedNumber: number) {
+export function dice(seedNumber: number) {
   let a = seedNumber;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -65,7 +65,7 @@ function dice(seedNumber: number) {
   };
 }
 
-const people = [["Hina Aslam", "Lahore"], ["Bilal Khan", "Peshawar"], ["Sara Malik", "Karachi"], ["Omar Farooq", "Multan"], ["Zainab Shah", "Islamabad"], ["Ali Raza", "Vehari"]] as const;
+export const people = [["Hina Aslam", "Lahore"], ["Bilal Khan", "Peshawar"], ["Sara Malik", "Karachi"], ["Omar Farooq", "Multan"], ["Zainab Shah", "Islamabad"], ["Ali Raza", "Vehari"]] as const;
 const remarks: [string, number, string][] = [
   ["boots", 5, "Kept my feet dry through a whole week of rain. They run a little large."], ["boots", 4, "Good boots. Delivery took a day longer than promised."], ["drill", 5, "Light, strong and the battery lasts. Great value for the price."],
   ["drill", 3, "Works well but the charger gets hot."], ["desk-lamp", 5, "Stays exactly where you put it. Solid build."], ["ukulele", 5, "Lovely sound, and it came well packed."], ["alarm-clock", 4, "Very loud. That is the point, but be warned."],
@@ -85,36 +85,7 @@ async function history(shops: InstanceType<typeof Shop>[], passwordHash: string)
       const first = goods[Math.floor(roll() * goods.length)]!;
       const mate = roll() < 0.6 ? goods.find((p) => p.slug === pairs[first.slug]) : undefined;
       const at = new Date(Date.now() - ago * day - roll() * day * 0.5);
-      const arrived = new Date(Math.min(+at + 2 * day, Date.now() - 3_600_000));
-      await together(async (session) => {
-        const number = await nextNumber(session);
-        const chosen = [first, ...(mate ? [mate] : [])];
-        const order = new Order({ number, buyerId: buyers[who]!._id, key: `sample-${number}`, address: { name: people[who]![0], phone: "03000000000", city: people[who]![1], street: "Sample address, not a real one" }, payment: "cash", total: 1, createdAt: at });
-        let total = 0;
-        const byShop = Map.groupBy(chosen, (p) => String(p.shopId));
-        for (const [i, [shopId, list]] of [...byShop].entries()) {
-          const shop = shops.find((s) => s.id === shopId)!;
-          const partNumber = `${number}-${String.fromCharCode(65 + i)}`;
-          const items = [];
-          for (const p of list) {
-            const v = p.variants[Math.floor(roll() * p.variants.length)]!;
-            const qty = p.price < 600_000 && roll() < 0.3 ? 2 : 1;
-            const change = { productId: p._id, variantId: v._id, order: partNumber };
-            await moveStock(session, { ...change, kind: "bought", available: qty, unitCost: Math.round((p.price * 0.6) / 100) * 100, note: "Restocked", at: new Date(+at - day) });
-            await moveStock(session, { ...change, kind: "reserved", available: -qty, reserved: qty, at });
-            await moveStock(session, { ...change, kind: "shipped", reserved: -qty, at: new Date(+at + day / 2) });
-            await Product.updateOne({ _id: p._id }, { $inc: { sold: qty } }, { session });
-            items.push({ productId: p._id, variantId: v._id, title: p.title, slug: p.slug, option: p.optionName ? `${p.optionName} ${v.label}` : undefined, photo: p.photos[0]?.src, small: p.photos[0]?.small, price: p.price, unitCost: Math.round((p.price * 0.6) / 100) * 100, qty });
-          }
-          const sum = items.reduce((x, y) => x + y.price * y.qty, 0);
-          await Part.create([{ number: partNumber, orderId: order._id, shopId: shop._id, buyerId: order.buyerId, items, goods: sum, delivery: shop.delivery, commissionPercent: COMMISSION_PERCENT, payment: "cash", status: "delivered", deliveredAt: arrived, createdAt: at, history: [{ status: "placed", at }, { status: "packed", at }, { status: "shipped", at: new Date(+at + day / 2) }, { status: "delivered", at: arrived }] }], { session });
-          const commission = commissionOn(sum, COMMISSION_PERCENT);
-          await record(session, { key: `delivered:${partNumber}`, kind: "sale", shopId: shop._id, order: partNumber, at: arrived, lines: [{ account: shopAccount(shop._id), debit: commission }, { account: "commission", credit: commission }] });
-          total += sum + shop.delivery;
-        }
-        order.total = total;
-        await order.save({ session });
-      });
+      await pastOrder(shops, buyers[who]!, [first, ...(mate ? [mate] : [])], at, roll);
     }
   }
   for (const [i, [slug, rating, text]] of remarks.entries()) {
@@ -153,4 +124,38 @@ async function today() {
   await Report.create({ productId: ball._id, reporterId: buyers[2]!._id, reason: "The photo looks newer than the description says." });
   for (const slug of ["camera", "boombox", "television", "ukulele"]) await Activity.create({ userId: buyers[0]!._id, kind: "view", productId: (await find(slug))._id });
   await Activity.create([{ userId: buyers[0]!._id, kind: "search", query: "old radio" }, { userId: buyers[0]!._id, kind: "search", query: "kursi" }]);
+}
+
+/** One finished cash order in the past, with the stock, money and sales records it would have left. */
+export async function pastOrder(shops: InstanceType<typeof Shop>[], buyer: InstanceType<typeof User>, chosen: InstanceType<typeof Product>[], at: Date, roll: () => number) {
+  const [name, city] = people.find(([n]) => n === buyer.name) ?? [buyer.name, "Lahore"];
+  const arrived = new Date(Math.min(+at + 2 * day, Date.now() - 3_600_000));
+  await together(async (session) => {
+    const number = await nextNumber(session);
+    const order = new Order({ number, buyerId: buyer._id, key: `sample-${number}`, address: { name: name, phone: "03000000000", city: city, street: "Sample address, not a real one" }, payment: "cash", total: 1, createdAt: at });
+    let total = 0;
+    const byShop = Map.groupBy(chosen, (p) => String(p.shopId));
+    for (const [i, [shopId, list]] of [...byShop].entries()) {
+      const shop = shops.find((s) => s.id === shopId)!;
+      const partNumber = `${number}-${String.fromCharCode(65 + i)}`;
+      const items = [];
+      for (const p of list) {
+        const v = p.variants[Math.floor(roll() * p.variants.length)]!;
+        const qty = p.price < 600_000 && roll() < 0.3 ? 2 : 1;
+        const change = { productId: p._id, variantId: v._id, order: partNumber };
+        await moveStock(session, { ...change, kind: "bought", available: qty, unitCost: Math.round((p.price * 0.6) / 100) * 100, note: "Restocked", at: new Date(+at - day) });
+        await moveStock(session, { ...change, kind: "reserved", available: -qty, reserved: qty, at });
+        await moveStock(session, { ...change, kind: "shipped", reserved: -qty, at: new Date(+at + day / 2) });
+        await Product.updateOne({ _id: p._id }, { $inc: { sold: qty } }, { session });
+        items.push({ productId: p._id, variantId: v._id, title: p.title, slug: p.slug, option: p.optionName ? `${p.optionName} ${v.label}` : undefined, photo: p.photos[0]?.src, small: p.photos[0]?.small, price: p.price, unitCost: Math.round((p.price * 0.6) / 100) * 100, qty });
+      }
+      const sum = items.reduce((x, y) => x + y.price * y.qty, 0);
+      await Part.create([{ number: partNumber, orderId: order._id, shopId: shop._id, buyerId: order.buyerId, items, goods: sum, delivery: shop.delivery, commissionPercent: COMMISSION_PERCENT, payment: "cash", status: "delivered", deliveredAt: arrived, createdAt: at, history: [{ status: "placed", at }, { status: "packed", at }, { status: "shipped", at: new Date(+at + day / 2) }, { status: "delivered", at: arrived }] }], { session });
+      const commission = commissionOn(sum, COMMISSION_PERCENT);
+      await record(session, { key: `delivered:${partNumber}`, kind: "sale", shopId: shop._id, order: partNumber, at: arrived, lines: [{ account: shopAccount(shop._id), debit: commission }, { account: "commission", credit: commission }] });
+      total += sum + shop.delivery;
+    }
+    order.total = total;
+    await order.save({ session });
+  });
 }

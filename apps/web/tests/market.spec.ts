@@ -1,6 +1,8 @@
+import fs from "node:fs";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { apiEnv } from "./setup.ts";
 
 /* Uses the sample accounts and products. */
 async function logIn(page: Page, who: string) {
@@ -14,10 +16,20 @@ const as = async (browser: Browser, who: string) => { const page = await (await 
 const go = (page: Page, url: string) => page.goto(url, { waitUntil: "networkidle" });
 const picture = path.resolve(import.meta.dirname, "../public/things/kettle.webp");
 
-test("an order goes from cart to door, then comes back as a return", async ({ page: buyer, browser }, info) => {
+test("an order goes from cart to door, then comes back as a return", async ({ page: buyer, browser }) => {
   test.setTimeout(90_000);
-  // One person can review a product once, so each run has its own buyer.
-  await logIn(buyer, info.project.name === "mobile" ? "buyer5" : "buyer4");
+  // One person can review a product once, so each run has a new buyer.
+  const email = `omar-${Date.now()}@example.com`;
+  await go(buyer, "/join");
+  await buyer.getByLabel("Your name").fill("Omar Farooq");
+  await buyer.getByLabel("Email").fill(email);
+  await buyer.getByLabel("Password").fill("correct horse battery");
+  await buyer.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(buyer).toHaveURL(/\/account$/);
+  const mail = () => fs.readFileSync(apiEnv.MAIL_FILE, "utf8").split("\n").find((l) => l.includes(email));
+  await expect.poll(mail).toBeTruthy();
+  await buyer.goto((JSON.parse(mail()!) as { text: string }).text.match(/http\S+/)![0]);
+  await expect(buyer.getByText("Your email address is confirmed.")).toBeVisible();
   await go(buyer, "/p/alarm-clock");
   await buyer.getByRole("button", { name: "Add to cart" }).click();
   await buyer.getByRole("link", { name: "Check out" }).click();
@@ -103,12 +115,12 @@ test("accounts add up on screen, and an expense lowers the profit", async ({ pag
   await go(page, "/seller/accounts");
   const profit = () => page.locator("dl div", { hasText: "Profit" }).innerText().then((t) => Number(t.replace(/[^\d-]/g, "")));
   const before = await profit();
-  await page.getByLabel("What for?").fill("Boxes");
+  await page.getByLabel("What for?").fill("Petrol");
   await page.getByLabel("Amount in Rs").fill("750");
   await page.getByRole("button", { name: "Add expense" }).click();
-  await expect(page.getByRole("button", { name: "Remove Boxes" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Petrol" }).first()).toBeVisible();
   expect(await profit()).toBe(before - 750);
-  await page.getByRole("button", { name: "Remove Boxes" }).first().click();
+  await page.getByRole("button", { name: "Remove Petrol" }).first().click();
   await expect.poll(profit).toBe(before);
   const file = await page.request.get("/seller/accounts.csv");
   expect(await file.text()).toContain("Commission");
@@ -124,8 +136,13 @@ test("an admin opens a waiting shop and answers a report", async ({ page }, info
   await wheels.getByRole("button", { name: "Approve" }).click();
   await expect(wheels).toBeHidden();
   await go(page, "/admin/reports");
-  await page.getByRole("button", { name: "Nothing wrong" }).click();
-  await expect(page.getByText("No reports.")).toBeVisible();
+  const football = page.getByRole("form", { name: "Decide about Street football" });
+  await football.getByRole("button", { name: "Nothing wrong" }).click();
+  await expect(football).toBeHidden();
+  await go(page, "/admin/disputes");
+  await page.getByLabel(/Your decision/).fill("The shade is clearly different, so this is a fair return.");
+  await page.getByRole("button", { name: "Refund the buyer" }).click();
+  await expect(page.getByText("No disputes.")).toBeVisible();
 });
 
 /* Contrast, names, roles and structure, in both themes. */
